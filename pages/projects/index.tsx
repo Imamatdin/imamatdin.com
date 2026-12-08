@@ -265,9 +265,11 @@ function ProjectEntry({ project, index }: { project: Entry; index: number }) {
           </Flex>
 
           <Text as="div" mt={3} fontFamily="mono" fontSize="18px" fontWeight={500} letterSpacing="-0.02em" lineHeight="1.3">
-            <NextLink href={`/projects/${project.slug}`} className="ink-link">
-              {project.title}
-            </NextLink>
+            {project.slug === 'zeroth-law-traffic' ? (
+              <a href={`/projects/${project.slug}`} className="ink-link">{project.title}</a>
+            ) : (
+              <NextLink href={`/projects/${project.slug}`} className="ink-link">{project.title}</NextLink>
+            )}
           </Text>
           <Text as="div" mt={2} fontFamily="mono" fontSize="13px" color="subtle" lineHeight="1.7">
             {project.description}

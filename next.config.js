@@ -13,6 +13,18 @@ const withMDX = require("@next/mdx")({
   },
 });
 module.exports = withMDX({
+  // The approved exhibition is a standalone full-bleed document. Keep the
+  // original Next.js pages available through the classic/technical routes.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/projects", destination: "/studies/selected-works.html" },
+        { source: "/projects/zeroth-law-traffic", destination: "/studies/selected-works.html" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
       { source: "/books/:slug*", destination: "/library/:slug*", permanent: true },

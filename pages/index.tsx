@@ -47,7 +47,7 @@ export default function Home() {
 
       <Text color="subtle" lineHeight="1.8">
         Things I&apos;ve built are under{' '}
-        <Link as={NextLink} href="/projects" color="accent">projects</Link>
+        <Link href="/projects" color="accent">projects</Link>
         {', books under '}
         <Link as={NextLink} href="/library" color="accent">library</Link>
         {', and the rest of me under '}

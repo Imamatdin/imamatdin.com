@@ -32,8 +32,7 @@ function NavLink({ href, children, shortcut }: { href: string; children: string;
   const router = useRouter();
   const isActive = router.asPath === href || router.asPath.startsWith(href + '/');
 
-  return (
-    <NextLink href={href} passHref>
+  const content = (
       <HStack spacing={1} as="span">
         <Box
           as="span"
@@ -62,8 +61,9 @@ function NavLink({ href, children, shortcut }: { href: string; children: string;
           </Box>
         )}
       </HStack>
-    </NextLink>
   );
+  // The full-page exhibition is served as HTML, not a Next client-side route.
+  return href === '/projects' ? <a href={href}>{content}</a> : <NextLink href={href} passHref>{content}</NextLink>;
 }
 
 // Logo with icon and name

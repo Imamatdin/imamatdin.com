@@ -6,7 +6,6 @@ import {
   Link as ChakraLink,
   VStack,
 } from '@chakra-ui/react';
-import NextLink from 'next/link';
 import { GetStaticProps, GetStaticPaths } from 'next';
 import { NextSeo } from 'next-seo';
 import { Project, getProjects, getProjectBySlug } from '../../lib/projects';
@@ -41,7 +40,7 @@ const ProjectDetailPage = ({ project }: PageProps) => {
 
       <Container maxW="650px" py={4}>
         {/* Back link */}
-        <NextLink href="/projects">
+        <a href="/projects">
           <Text
             fontFamily="mono"
             fontSize="sm"
@@ -53,7 +52,7 @@ const ProjectDetailPage = ({ project }: PageProps) => {
           >
             ← Back to Projects
           </Text>
-        </NextLink>
+        </a>
 
         {/* Title */}
         <Heading

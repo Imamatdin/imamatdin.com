@@ -29,7 +29,7 @@ export function CommandPalette() {
   const commands: Command[] = [
     // Same order as the nav.
     { id: 'home', name: 'Home', shortcut: 'g h', action: () => router.push('/') },
-    { id: 'projects', name: 'Projects', shortcut: 'g p', action: () => router.push('/projects') },
+    { id: 'projects', name: 'Projects', shortcut: 'g p', action: () => window.location.assign('/projects') },
     { id: 'library', name: 'Library', shortcut: 'g l', action: () => router.push('/library') },
     { id: 'writing', name: 'Writing', shortcut: 'g w', action: () => router.push('/writing') },
     { id: 'about', name: 'About', shortcut: 'g a', action: () => router.push('/about') },
@@ -113,7 +113,8 @@ export function CommandPalette() {
           };
           if (shortcutMap[e2.key]) {
             e2.preventDefault();
-            router.push(shortcutMap[e2.key]);
+            if (shortcutMap[e2.key] === '/projects') window.location.assign('/projects');
+            else router.push(shortcutMap[e2.key]);
           }
           window.removeEventListener('keydown', handleSecondKey);
         };
