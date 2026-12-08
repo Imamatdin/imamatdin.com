@@ -39,7 +39,8 @@ const ProjectDetailPage = ({ project }: PageProps) => {
       />
 
       <Container maxW="650px" py={4}>
-        {/* Back link */}
+        {/* The exhibition route serves standalone HTML; navigation must load a new document. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/projects">
           <Text
             fontFamily="mono"
