@@ -94,8 +94,6 @@ export function useRobotBrain(): Brain {
       }
     };
 
-    // Where the face goes back to. Follows the inner weather instead of
-    // always snapping to neutral.
     const rest = (): Mood => restingMood(stateRef.current.weather);
 
     const setMood = (mood: Mood, ms?: number) => {

@@ -6,15 +6,9 @@ import { storage } from '../storage';
 import { createTimers, pickFresh } from './util';
 
 const HEARTBEAT_MS = 30_000;
-/** A tab hidden for less than this is just alt-tabbing, not leaving. */
 const TAB_AWAY_MS = 3 * 60_000;
 
-/**
- * Persistence of self across absence. The robot knows how long you were gone
- * and says something that fits the gap — a quick break and a month away are
- * different reunions. Owns the returning-visitor hello; greeting.ts only
- * handles first visits.
- */
+/** Returning-visitor greeting, picked by time away. greeting.ts handles first visits. */
 export const absence: Behavior = {
   id: 'absence',
   setup({ api, path }) {

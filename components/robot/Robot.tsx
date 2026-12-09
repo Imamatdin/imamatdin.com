@@ -40,7 +40,6 @@ export const Robot = forwardRef<HTMLButtonElement, RobotProps>(function Robot(
   // in the corner looking perfectly cheerful about it.
   const ex = expressionFor(asleep ? 'sleepy' : dnd ? 'sad' : state.mood);
   const isDj = state.prop === 'headphones';
-  // Inner weather sets the tempo: drowsy floats slower, lively faster.
   const pace = paceFor(state.weather);
 
   // On phones the bubble is opt-in: it only appears for something the visitor

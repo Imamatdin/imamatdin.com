@@ -8,7 +8,6 @@ interface HeadProps {
   pupil: { x: number; y: number };
   asleep: boolean;
   animate: boolean;
-  /** Tempo multiplier from inner weather; 1 is the default speed. */
   pace?: number;
 }
 

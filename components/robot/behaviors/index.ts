@@ -21,7 +21,7 @@ import { umwelt } from './umwelt';
  * See ../README.md for the contract and a worked example.
  */
 export const BEHAVIORS: Behavior[] = [
-  // Tamo layer first: weather must be restored before anything reads it.
+  // innerWeather must run before anything reads state.weather.
   innerWeather,
   absence,
   memoryTrace,

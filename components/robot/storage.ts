@@ -59,11 +59,10 @@ function addToSet(key: string, value: string, store: Store, cap = 200): void {
 export interface StoredWeather {
   valence: number;
   energy: number;
-  /** ms epoch of the last write, so absence can be integrated on return. */
   t: number;
 }
 
-/** One page's memory trace: stability in hours, last reinforced at t (ms). */
+/** s: stability (hours), t: last visit (ms). */
 export interface Trace {
   s: number;
   t: number;
@@ -104,7 +103,6 @@ export const storage = {
   markSaid: (text: string) => addToSet(KEYS.spoken, text, 'sessionStorage'),
   forgetSaid: () => write(KEYS.spoken, '[]', 'sessionStorage'),
 
-  /** Validated on read: localStorage is visitor-editable, never trust its shape. */
   getWeather: (): StoredWeather | null => {
     const w = readJson<Partial<StoredWeather> | null>(KEYS.weather, null);
     if (!w || !finite(w.valence) || !finite(w.energy) || !finite(w.t)) return null;
@@ -127,7 +125,6 @@ export const storage = {
     return clean;
   },
   setTraces: (traces: Record<string, Trace>) => {
-    // Keep the most recently reinforced pages only, so storage stays bounded.
     const kept = Object.entries(traces)
       .sort((a, b) => b[1].t - a[1].t)
       .slice(0, 60);

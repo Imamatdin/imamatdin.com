@@ -55,12 +55,7 @@ export interface GameState {
   message?: string;
 }
 
-/**
- * Inner weather, after Tamo: a slow internal state that drifts on its own,
- * gets pushed around by what happens to the robot, and persists across visits.
- * Both axes live in [-1, 1]. It never produces words — it only biases which
- * curated line, resting face and pace the robot uses.
- */
+/** Both axes in [-1, 1]. */
 export interface Weather {
   /** Pleasant ↔ unpleasant. */
   valence: number;
@@ -112,7 +107,6 @@ export interface RobotApi {
   hop(): void;
   /** Shove sideways by px, decays back to zero. */
   nudge(px: number): void;
-  /** Replace the inner weather. Behaviors read, perturb and write it back. */
   setWeather(weather: Weather): void;
   getState(): Readonly<RobotState>;
 }

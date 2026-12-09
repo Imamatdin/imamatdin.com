@@ -43,12 +43,7 @@ export const EXPRESSIONS: Record<Mood, Expression> = {
 export const expressionFor = (mood: Mood): Expression =>
   EXPRESSIONS[mood] ?? EXPRESSIONS.neutral;
 
-/**
- * The face the robot settles into when nothing is happening. Before inner
- * weather this was always 'neutral'; now a drowsy robot rests drowsy and a
- * content one rests content. Thresholds sit well out from zero so the face
- * only shifts when the weather has genuinely turned.
- */
+/** Idle face derived from weather. */
 export const restingMood = (w: Weather): Mood => {
   if (w.energy < -0.55) return 'sleepy';
   if (w.valence > 0.45) return 'happy';
@@ -56,5 +51,5 @@ export const restingMood = (w: Weather): Mood => {
   return 'neutral';
 };
 
-/** Animation pace multiplier from energy: >1 is slower. Never touches the face. */
+/** Animation duration multiplier; >1 is slower. */
 export const paceFor = (w: Weather): number => 1 - 0.3 * Math.max(-1, Math.min(1, w.energy));

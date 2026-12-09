@@ -3,15 +3,9 @@ import type { Behavior } from '../types';
 import { MODE_LINES } from '../lines';
 import { createTimers, pickFresh } from './util';
 
-/** How the light of its world moves its energy. */
 const MODE_ENERGY: Record<string, number> = { noon: 0.15, candle: 0, night: -0.2 };
 
-/**
- * Umwelt: the site is the robot's world, not a page it sits on top of. The
- * noon / candle / night switch is its sky — changing it is weather it can
- * feel, so it reacts and its energy shifts. Watches <html data-mode> so it
- * stays decoupled from the toggle component.
- */
+/** Reacts to <html data-mode> changes (noon / candle / night). */
 export const umwelt: Behavior = {
   id: 'umwelt',
   setup({ api }) {

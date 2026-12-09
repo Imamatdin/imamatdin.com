@@ -5,10 +5,7 @@ import { resolveRoute } from '../routes';
 import { storage } from '../storage';
 import { createTimers } from './util';
 
-/**
- * Says hello to first-time visitors. Returning visitors are greeted by
- * absence.ts, which knows how long they were gone.
- */
+/** First visits only; returning visitors are handled by absence.ts. */
 export const greeting: Behavior = {
   id: 'greeting',
   setup({ api, path }) {

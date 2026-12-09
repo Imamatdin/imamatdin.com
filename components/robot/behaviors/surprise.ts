@@ -4,20 +4,14 @@ import { SURPRISE_LINES } from '../lines';
 import { restingMood } from '../expressions';
 import { createTimers, pickFresh } from './util';
 
-const ALPHA = 0.04; // EMA rate for the running expectation
-const WARMUP = 40; // samples before it trusts its own expectation
-const Z_GATE = 4; // how far outside expectation counts as a violation
-const MIN_SPEED = 2.5; // px/ms — a flick, not a drift
+const ALPHA = 0.04;
+const WARMUP = 40;
+const Z_GATE = 4;
+const MIN_SPEED = 2.5; // px/ms
 const COOLDOWN_MS = 25_000;
 const SPEAK_CHANCE = 0.35;
 
-/**
- * Expectation-violation gating, from Tamo's control loop: cheap reflexes run
- * all the time, and the expensive reaction fires only when the world breaks
- * the prediction. Here the "prediction" is a running mean and variance of
- * cursor speed. Normal movement — even fast — becomes the expectation and is
- * ignored; a flick far outside it gets a flinch.
- */
+/** Reacts when cursor speed exceeds its running EMA mean by Z_GATE std devs. */
 export const surprise: Behavior = {
   id: 'surprise',
   setup({ api, on, reducedMotion }) {
@@ -34,13 +28,12 @@ export const surprise: Behavior = {
       last = { x, y, t };
       if (!prev || overRobot) return;
       const dt = t - prev.t;
-      if (dt <= 0 || dt > 100) return; // gaps are pauses, not speed
+      if (dt <= 0 || dt > 100) return;
 
       const speed = Math.hypot(x - prev.x, y - prev.y) / dt;
       const sd = Math.sqrt(variance) || 1e-3;
       const z = (speed - mean) / sd;
 
-      // Update expectation after measuring the surprise, never before.
       const d = speed - mean;
       mean += ALPHA * d;
       variance = (1 - ALPHA) * (variance + ALPHA * d * d);
@@ -53,7 +46,6 @@ export const surprise: Behavior = {
       if (s.asleep || s.dnd || s.quiet || s.game.status !== 'off' || s.trayOpen) return;
       lastFired = now;
 
-      // A surprise wakes the weather up and sours it a hair.
       api.setWeather({ valence: s.weather.valence - 0.04, energy: s.weather.energy + 0.2 });
       api.emote([{ mood: 'surprised', ms: 650 }]).then(() => {
         const cur = api.getState();

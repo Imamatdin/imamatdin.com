@@ -6,28 +6,17 @@ import { storage } from '../storage';
 import { createTimers, pickFresh } from './util';
 
 /**
- * Inner weather (Tamo's "inner weather drift"), modelled as an
- * Ornstein–Uhlenbeck process on two axes:
- *
- *   dx = θ(μ − x) dt + σ dW
- *
- * It mean-reverts toward a baseline (energy's baseline follows the visitor's
- * clock — drowsier at night), wanders on its own, and is pushed by events.
- * Across an absence of Δt the exact OU transition is applied on return:
- *
- *   x' = μ + (x − μ)e^{−θΔt} + s·sqrt(1 − e^{−2θΔt})·N(0,1)
- *
- * so a short break leaves the mood nearly intact and a long one resamples it
- * from the stationary distribution. That is "persistence of self across
- * absence" as dynamics, not as a flag.
+ * Ornstein–Uhlenbeck on valence and energy: dx = θ(μ − x) dt + σ dW.
+ * Energy's μ follows the visitor's clock. Absences use the exact transition:
+ * x' = μ + (x − μ)e^{−θΔt} + s·sqrt(1 − e^{−2θΔt})·N(0,1).
  */
-const TAU_MS = 20 * 60_000; // relaxation time: mood half-forgets in ~14 min
+const TAU_MS = 20 * 60_000;
 const THETA = 1 / TAU_MS;
-const SD = 0.42; // stationary spread; |x| > 0.5 is a genuinely turned mood
+const SD = 0.42; // stationary std dev
 const TICK_MS = 15_000;
 
 const gauss = () => {
-  // Box–Muller. 1 − random() keeps log away from 0.
+  // Box–Muller
   const u = 1 - Math.random();
   const v = Math.random();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
@@ -36,7 +25,7 @@ const gauss = () => {
 const ENERGY_BASELINE = { morning: 0.25, afternoon: 0.1, evening: -0.1, night: -0.45 } as const;
 const baseline = (): Weather => ({ valence: 0.1, energy: ENERGY_BASELINE[timeBucket()] });
 
-/** Exact OU step over dtMs. Exported for the tests in spirit; pure. */
+/** Exact OU step over dtMs. */
 export function ouStep(w: Weather, mu: Weather, dtMs: number, noise = gauss): Weather {
   const decay = Math.exp(-THETA * dtMs);
   const spread = SD * Math.sqrt(1 - decay * decay);
@@ -46,12 +35,11 @@ export function ouStep(w: Weather, mu: Weather, dtMs: number, noise = gauss): We
   };
 }
 
-/** Event kicks. Small on purpose: weather shifts, it does not flip. */
 const KICKS: Record<string, Partial<Weather>> = {
   tap: { valence: 0.06 },
   corner: { valence: -0.3, energy: -0.1 },
   'come-back': { valence: 0.3, energy: 0.1 },
-  feel: { valence: 0.08 }, // being asked how you are is nice
+  feel: { valence: 0.08 },
   play: { energy: 0.2 },
 };
 
@@ -60,11 +48,10 @@ export const innerWeather: Behavior = {
   setup({ api, on }) {
     const timers = createTimers();
 
-    // Restore, integrating whatever time passed while nobody was here.
     const saved = storage.getWeather();
     const start = saved
       ? ouStep(saved, baseline(), Math.max(0, Date.now() - saved.t))
-      : ouStep(baseline(), baseline(), TAU_MS); // first visit: a fresh sample
+      : ouStep(baseline(), baseline(), TAU_MS);
     api.setWeather(start);
 
     const persist = () => {
@@ -77,8 +64,7 @@ export const innerWeather: Behavior = {
       api.setWeather({ valence: w.valence + (k.valence ?? 0), energy: w.energy + (k.energy ?? 0) });
     };
 
-    // Let the resting face follow the weather, but only when the robot is
-    // genuinely idle — never over a line, a sequence, a nap or a game.
+    // Only while idle.
     const settleFace = () => {
       const s = api.getState();
       if (s.bubble.visible || s.asleep || s.dnd || s.game.status !== 'off' || s.prop !== 'none') return;
@@ -104,7 +90,6 @@ export const innerWeather: Behavior = {
       const line = pickFresh(WEATHER_LINES[weatherReport(valence, energy)]);
       if (line) api.speak(line, { priority: Priority.User, holdMs: 6500 });
     });
-    // Reading to the bottom of a page is a small kindness.
     const offScroll = on('scroll', ({ depth }) => {
       if (depth > 0.97) kick({ valence: 0.01 });
     });

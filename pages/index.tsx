@@ -41,8 +41,8 @@ export default function Home() {
       </Text>
 
       <Text color="text" lineHeight="1.8">
-        I&apos;m open to internships and freelance builds, and GPU compute for the Aral work
-        would go straight into fine-tuning. If any of this is interesting to you, say hi.
+        I&apos;m open to internships, freelance builds and compute sponsorship. If any of this
+        is interesting to you, say hi.
       </Text>
 
       <Text color="subtle" lineHeight="1.8">

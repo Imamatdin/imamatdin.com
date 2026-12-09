@@ -41,7 +41,6 @@ export const idleFacts: Behavior = {
         }
       }
 
-      // Lively weather talks more often, drowsy weather less: 8s to 16s.
       const energy = api.getState().weather.energy;
       timers.later(next, EVERY_MS * (1 - 0.35 * energy));
     };

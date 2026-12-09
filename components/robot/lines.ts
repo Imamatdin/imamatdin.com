@@ -43,8 +43,6 @@ export const GREETINGS: Record<TimeBucket, Line> = {
   night: { text: "it's late. he works these hours too — night owl, on the record.", mood: 'sleepy' },
 };
 
-// Returning visitors: see ABSENCE_LINES below, picked by how long they were gone.
-
 export const CLICK_LINES: Line[] = [
   { text: 'boop acknowledged.', mood: 'surprised' },
   { text: 'careful, the chassis is load-bearing.', mood: 'surprised' },
@@ -133,15 +131,8 @@ export const WON_LINES: Line[] = [
 export const WAKE_LINE: Line = { text: "oh! you're back. i was defragging.", mood: 'surprised' };
 export const SLEEP_LINE: Line = { text: 'z z z …', mood: 'sleepy' };
 
-/* ------------------------------------------------------------------ *
- * Tamo layer. The robot as a creature with an inside, not a kiosk.
- * All self-talk: none of these make a claim about Imamatdin.
- * ------------------------------------------------------------------ */
+// Inner weather, absence, memory, surprise, mode lines. All self-talk.
 
-/**
- * Persistence of self across absence. Picked by how long the visitor was gone,
- * never templated with the number itself — the bucket is the whole message.
- */
 export type AbsenceBucket = 'moment' | 'hours' | 'days' | 'weeks' | 'ages';
 
 export const absenceBucket = (gapMs: number): AbsenceBucket => {
@@ -175,13 +166,11 @@ export const ABSENCE_LINES: Record<AbsenceBucket, Line[]> = {
   ],
 };
 
-/** Coming back to the tab after a while away, mid-visit. */
 export const TAB_RETURN_LINES: Line[] = [
   { text: 'oh, you are back on this tab. i stayed put.', mood: 'happy' },
   { text: 'you wandered off to another tab. i noticed.', mood: 'wink' },
 ];
 
-/** Inner weather, reported when asked. Quadrants of valence × energy. */
 export type WeatherReport = 'bright' | 'restless' | 'mellow' | 'low' | 'level';
 
 export const WEATHER_LINES: Record<WeatherReport, Line[]> = {
@@ -213,7 +202,6 @@ export const weatherReport = (valence: number, energy: number): WeatherReport =>
   return energy >= 0 ? 'restless' : 'low';
 };
 
-/** Memory of pages, decaying on a forgetting curve. */
 export const FAMILIAR_LINES = {
   strong: [
     { text: 'i remember this page. you were here not long ago.', mood: 'happy' },
@@ -228,14 +216,12 @@ export const FAMILIAR_LINES = {
   ],
 } satisfies Record<string, Line[]>;
 
-/** Expectation violation: something moved far faster than the robot predicted. */
 export const SURPRISE_LINES: Line[] = [
   { text: 'whoa. that was not the cursor i was expecting.', mood: 'surprised' },
   { text: 'that broke my prediction. noted.', mood: 'surprised' },
   { text: 'fast. i only pay attention when something surprises me, and that did.', mood: 'surprised' },
 ];
 
-/** The site's light is the robot's sky. Keyed by data-mode on <html>. */
 export const MODE_LINES: Record<string, Line[]> = {
   noon: [{ text: 'bright out. i can see every pixel.', mood: 'happy' }],
   candle: [{ text: 'candlelight. warmer in here now. i like this one.', mood: 'happy' }],

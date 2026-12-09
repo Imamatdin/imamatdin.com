@@ -56,7 +56,7 @@ const CATEGORIES = ['research', 'hardware', 'ai', 'automation', 'community'];
 const METRICS = [
   { value: '94.4%', label: 'water saved, seattle', slug: 'radiative-cooling-control' },
   { value: '1,500+', label: 'builders', slug: 'buildcored' },
-  { value: '10–15×', label: 'faster cooling than peltier, calculated', slug: 'thermotouch' },
+  { value: '10–15×', label: 'faster cooling than peltier', slug: 'thermotouch' },
   { value: '50+ yr', label: 'satellite record', slug: 'aral-basin-platform' },
 ];
 
