@@ -25,6 +25,7 @@ type Drag = { id: number; x: number; y: number; left: number; moved: boolean };
 
 interface VolumeProps {
   book: ShelfBook;
+  position: number;
   active: boolean;
   onSelect: (book: ShelfBook) => void;
   onHover: (event: PointerEvent<HTMLButtonElement>, title: string) => void;
@@ -34,7 +35,7 @@ interface VolumeProps {
 /** Mount artwork only while turning/open; keep it alive through the reverse
  * transition. The lightweight hinge stays mounted so a new selection never
  * starts from a freshly inserted, already-open transform. */
-function Volume({ book, active, onSelect, onHover, onLeave }: VolumeProps) {
+function Volume({ book, position, active, onSelect, onHover, onLeave }: VolumeProps) {
   const [retained, setRetained] = useState(false);
   useEffect(() => {
     if (active) {
@@ -67,6 +68,7 @@ function Volume({ book, active, onSelect, onHover, onLeave }: VolumeProps) {
           <span className="library-spine-label">
             <span className="library-spine-title">{book.title.split(':')[0].trim()}</span>
           </span>
+          <span className="library-spine-number">{String(position).padStart(2, '0')}</span>
         </span>
         <span className="library-reveal">
           {hasCover && (
@@ -254,8 +256,8 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
         }}
         onKeyDown={(event) => { if (event.key === 'Escape') setOpen(null); }}
       >
-        {books.map((book) => (
-          <Volume key={book.slug} book={book} active={open === book.slug}
+        {books.map((book, index) => (
+          <Volume key={book.slug} book={book} position={index + 1} active={open === book.slug}
             onSelect={select} onHover={showTooltip} onLeave={hideTooltip} />
         ))}
       </div>
