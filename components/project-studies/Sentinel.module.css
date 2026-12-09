@@ -19,3 +19,69 @@
 .study :global([hidden]) { display:none !important; }
 .error { margin:12px; padding:12px; border:1px solid currentColor; }
 @media (max-width:480px){ .study{width:calc(100vw - 16px);margin-inline:calc((100% - (100vw - 16px))/2);} }
+
+/* Compact study layout: readable type and real responsive canvas dimensions. */
+.study { --study-width:min(1040px,calc(100vw - 24px)); width:var(--study-width); margin-inline:calc((100% - var(--study-width))/2); font-size:14px; }
+@media (max-width:480px) { .study { --study-width:calc(100vw - 16px); } }
+
+@media (min-width:761px) {
+  .study :global(.wrap){width:calc(100% - 64px);}
+  .study :global(.mast){height:54px;}
+  .study :global(.hero-title){padding-top:30px;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:22px;}
+  .study :global(h1){font-size:clamp(52px,7vw,96px);}
+  .study :global(.hero-title h1 span){font-size:.57em;margin-top:12px;}
+  .study :global(.hero-title p){font-size:15px;line-height:1.5;}
+  .study :global(.specimen){height:clamp(300px,43vh,400px);}
+  .study :global(.plate-right strong){font-size:34px;}
+  .study :global(.toolbar){gap:14px;padding:10px 0;}
+  .study :global(.under){padding:10px 0 19px;}
+  .study :global(.chapter), .study :global(#lineage.chapter), .study :global(#experiment.chapter){padding:44px 0;}
+  .study :global(.chapter-head), .study :global(#lineage .chapter-head), .study :global(#experiment .chapter-head){margin-bottom:24px;}
+  .study :global(.lead){gap:36px;}
+  .study :global(.lead h2), .study :global(.lab .lead h2), .study :global(.essay-aside h2){font-size:clamp(36px,4.5vw,58px);}
+  .study :global(.lead p), .study :global(.essay-body){font-size:16px;}
+  .study :global(.essay-layout){gap:42px;}
+  .study :global(.people){margin-top:34px;gap:20px;}
+  .study :global(.person h3){font-size:28px;}
+  .study :global(.person .date){font-size:34px;}
+  .study :global(.lab .lead), .study :global(.arch .lead){margin-bottom:24px;}
+  .study :global(.outcome strong){font-size:44px;}
+  .study :global(.stats){margin-top:26px;}
+  .study :global(.stat strong){font-size:clamp(38px,5vw,70px);}
+  .study :global(.footer h2){font-size:clamp(38px,4.8vw,60px);margin:24px 0;}
+}
+@media (max-width:760px) {
+  .study :global(h1){font-size:clamp(44px,12vw,82px);}
+  .study :global(.hero-title){padding-top:24px;}
+  .study :global(.specimen){height:clamp(300px,85vw,410px);}
+  .study :global(.lead h2), .study :global(.essay-aside h2), .study :global(#experiment .lead h2), .study :global(.footer h2){font-size:clamp(34px,9vw,54px);}
+  .study :global(.stat strong){font-size:clamp(36px,10vw,60px);}
+}
+
+/* Reading-column scale. Keep input sizes accessible and resize the actual canvases. */
+.study{--study-width:min(780px,calc(100vw - 24px));font-size:14px;}
+@media (max-width:480px){.study{--study-width:calc(100vw - 16px);}}
+
+.study :global(h1){font-size:clamp(38px,9vw,60px);}
+.study :global(.hero-title h1 span){margin-top:8px;}
+.study :global(.specimen){height:clamp(260px,37vh,310px);}
+.study :global(.lead h2), .study :global(.essay-aside h2), .study :global(.lab .lead h2), .study :global(#experiment .lead h2), .study :global(.footer h2){font-size:clamp(28px,6vw,40px);}
+.study :global(.lead p), .study :global(.essay-body){font-size:14px;}
+.study :global(.stat strong){font-size:clamp(32px,7vw,48px);}
+.study :global(.outcome strong){font-size:34px;}
+.study :global(.chapter), .study :global(#lineage.chapter), .study :global(#experiment.chapter){padding:32px 0;}
+.study :global(.chapter-head), .study :global(#lineage .chapter-head), .study :global(#experiment .chapter-head){margin-bottom:18px;}
+@media (min-width:761px){
+  .study :global(.wrap){width:calc(100% - 44px);}
+  .study :global(.mast){height:44px;}
+  .study :global(.hero-title){padding-top:22px;grid-template-columns:minmax(0,1fr) minmax(180px,235px);gap:16px;}
+  .study :global(.hero-title p){font-size:14px;}
+  .study :global(.toolbar){gap:8px;grid-template-columns:auto minmax(80px,1fr) auto;}
+  .study :global(.mode-group button), .study :global(.play-group button){padding:9px 8px;}
+  .study :global(.essay-layout){grid-template-columns:minmax(145px,.8fr) minmax(0,1.35fr);gap:24px;}
+  .study :global(.lead), .study :global(.bench), .study :global(.arch-readout){gap:20px;}
+  .study :global(.architecture){gap:12px;}
+  .study :global(.bus){min-height:220px;}
+  .study :global(.bus:before), .study :global(.bus:after){width:12px;}
+  .study :global(.plate-right strong){font-size:28px;}
+}

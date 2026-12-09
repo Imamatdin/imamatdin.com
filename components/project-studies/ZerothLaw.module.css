@@ -11,3 +11,50 @@
 @media(max-width:720px){.study :global(.controls){gap:5px;font-size:9px}.study :global(.controls button){white-space:nowrap;min-height:44px}.study :global(.controls button[aria-pressed=true]){text-underline-offset:3px}.study :global(.replay-header #replayTime){font-size:15px}}
 @media(prefers-reduced-motion:reduce){.study :global(.detail-head h1){animation:none}}
 .study :global(.source-line){display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:baseline;justify-content:space-between;font-size:10px;line-height:1.6;letter-spacing:.04em;padding:10px 0 18px;border-bottom:1px solid currentColor;color:inherit}.study :global(.source-line button), .study :global(.source-line label), .study :global(.source-line a){font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.study :global(.source-line input){position:absolute;width:1px;height:1px;opacity:0}.study :global(.source-line:focus-within label){outline:1px solid currentColor}.study :global(.source-line [hidden]){display:none}.study :global(.source-line [data-state=preview]){color:#e1b98b}.study :global(.source-line [data-state=full]){opacity:.8}.study :global(.preview-controls){display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 14px}.study :global(.preview-controls button){font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:4px 0;text-transform:uppercase}.study :global(.preview-controls button:focus-visible){outline:1px solid currentColor;outline-offset:3px}@media(max-width:720px){.study :global(.preview-controls){flex-direction:column;align-items:flex-end;gap:3px}}.study { position:relative; width:min(1320px,calc(100vw - 24px)); max-width:none; margin-inline:calc((100% - min(1320px, calc(100vw - 24px))) / 2); overflow:hidden; isolation:isolate; font-family:Arial,Helvetica,sans-serif; line-height:1.55; }.study :global(h1), .study :global(h2), .study :global(h3), .study :global(p) { color:inherit; }.study :global(h1), .study :global(h2), .study :global(h3) { margin-top:0; }.study :global(a) { color:inherit; }.study :global(button:focus-visible), .study :global(a:focus-visible), .study :global(canvas:focus-visible), .study :global(input:focus-visible) { outline:2px solid currentColor !important; outline-offset:3px !important; }.study :global([hidden]) { display:none !important; }.error { margin:12px; padding:12px; border:1px solid currentColor; }@media (max-width:480px){ .study{width:calc(100vw - 16px);margin-inline:calc((100% - (100vw - 16px))/2);} }.study :global(.detail){display:block;}.study :global(#detailSlot){min-width:0;}
+
+/* Compact study layout: readable type and real responsive canvas dimensions. */
+.study { --study-width:min(1040px,calc(100vw - 24px)); width:var(--study-width); margin-inline:calc((100% - var(--study-width))/2); font-size:14px; }
+@media (max-width:480px) { .study { --study-width:calc(100vw - 16px); } }
+
+@media (min-width:721px) {
+  .study{--p:32px;}
+  .study :global(.header){height:54px;}
+  .study :global(.detail-head){padding:30px var(--p) 22px;}
+  .study :global(.detail-head h1){font-size:clamp(52px,7vw,100px);}
+  .study :global(.detail-head .subtitle){font-size:16px;max-width:24ch;}
+  .study :global(.detail-scene){height:clamp(320px,45vh,440px);}
+  .study :global(.story){padding:44px var(--p) 0;}
+  .study :global(.statement), .study :global(.section){gap:36px;padding-bottom:44px;grid-template-columns:minmax(135px,1fr) 2.6fr;}
+  .study :global(.statement h2), .study :global(.section h2){font-size:clamp(34px,4.2vw,56px);}
+  .study :global(.statement p), .study :global(.section p){font-size:15px;margin-top:14px;}
+  .study :global(.pipe-row strong){font-size:16px;}
+  .study :global(.numbers b){font-size:clamp(38px,5vw,70px);}
+  .study :global(.end h2){font-size:clamp(30px,4vw,48px);}
+}
+@media (max-width:720px) {
+  .study :global(.detail-head h1){font-size:clamp(43px,11.5vw,76px);}
+  .study :global(.detail-scene){height:clamp(320px,48vh,430px);}
+  .study :global(.statement h2), .study :global(.section h2), .study :global(.end h2){font-size:clamp(30px,8.5vw,42px);}
+  .study :global(.numbers b){font-size:clamp(36px,10vw,60px);}
+}
+
+/* Reading-column scale. Keep input sizes accessible and resize the actual canvases. */
+.study{--study-width:min(780px,calc(100vw - 24px));font-size:14px;}
+@media (max-width:480px){.study{--study-width:calc(100vw - 16px);}}
+
+.study :global(.detail-head h1){font-size:clamp(38px,9vw,64px);}
+.study :global(.detail-scene){height:clamp(270px,38vh,330px);}
+.study :global(.statement h2), .study :global(.section h2), .study :global(.end h2){font-size:clamp(28px,6vw,38px);}
+.study :global(.statement p), .study :global(.section p){font-size:14px;}
+.study :global(.numbers b){font-size:clamp(32px,7vw,48px);}
+.study :global(.statement), .study :global(.section){padding-bottom:30px;}
+@media (min-width:721px){
+  .study{--p:22px;}
+  .study :global(.header){height:44px;}
+  .study :global(.detail-head){padding:22px var(--p) 16px;gap:16px;}
+  .study :global(.detail-head .subtitle){font-size:14px;max-width:22ch;}
+  .study :global(.story){padding:30px var(--p) 0;}
+  .study :global(.statement), .study :global(.section){gap:22px;grid-template-columns:minmax(115px,1fr) 2.6fr;}
+  .study :global(.controls){gap:9px;}
+  .study :global(.observations){gap:12px 20px;}
+}
