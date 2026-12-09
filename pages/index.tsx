@@ -11,7 +11,9 @@ export default function Home() {
 
       <Text color="text" lineHeight="1.8">
         I love building systems at the intersection of AI, robotics, and mechanical
-        engineering. On a gap year right now, spending it building.
+        engineering. On a gap year right now, spending it building. Most recently, my team
+        won the National AI Hackathon in Tashkent with{' '}
+        <Link as={NextLink} href="/projects/lagrange-rx" color="accent">LAGRANGE Rx</Link>.
       </Text>
 
       <Text color="text" lineHeight="1.8">

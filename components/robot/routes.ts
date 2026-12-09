@@ -42,6 +42,12 @@ export const PROJECT_LINES: Record<string, Line[]> = {
     { text: 'the expansion runs Decision Transformers and Dreamer-style world models on 1.2 billion observations.', mood: 'thinking' },
     { text: 'the paper is on this page as a PDF. six pages. i have read it more times than anyone.', mood: 'wink' },
   ],
+  // src: content/projects/lagrange-rx.mdx
+  'lagrange-rx': [
+    { text: 'this one won the National AI Hackathon. drug procurement under price ceilings.', mood: 'happy' },
+    { text: 'legal on all 10,000 scenarios. the legality check is a separate module, on purpose.', mood: 'neutral' },
+    { text: 'no LLM touches the math. the model reads documents, code does the numbers.', mood: 'thinking' },
+  ],
   // src: content/projects/aral-basin-platform.mdx
   'aral-basin-platform': [
     { text: 'fifty years of satellites and 150 years of weather records, and the published work stops at random forests.', mood: 'surprised' },
@@ -180,6 +186,7 @@ export const ROUTES: RouteEntry[] = [
     lines: [
       { text: 'AI, robotics and mechanical engineering, where they overlap. that is the whole pitch.', mood: 'happy' },
       { text: 'gap year, spent building. that is the opening line and it is accurate.', mood: 'happy' },
+      { text: 'his team won the National AI Hackathon. the project is linked right there.', mood: 'happy' },
       { text: 'from Nukus, now in Tashkent.', mood: 'neutral' },
       { text: 'Dostoevsky, Tolstoy, Chekhov, and Ibrayim Yusupov. the library is up in the nav.', mood: 'neutral' },
       { text: 'uzbek, karakalpak, russian, english. German and Korean loading. i manage one and it has semicolons.', mood: 'wink' },

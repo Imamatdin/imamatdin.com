@@ -1,0 +1,43 @@
+---
+title: "LAGRANGE Rx"
+description: "Won the National AI Hackathon in Tashkent. Turns a drug importer's documents into a legal, provably better procurement plan under Uzbekistan's reference prices."
+date: "2026-11-24"
+status: "completed"
+tags: ["ai", "optimization", "milp", "hackathon", "pharma", "document-ai"]
+links:
+  - label: "GitHub"
+    href: "https://github.com/Imamatdin/lagrange"
+  - label: "Presentation (PDF)"
+    href: "https://github.com/Imamatdin/lagrange/blob/main/PRESENTATION.pdf"
+---
+
+Winner of the National AI Hackathon in Tashkent, Task 16: profitability of a prescription
+drug importer under reference prices (Ministry of Health order No. 3735).
+
+Uzbek drug importers work under price ceilings: a registry of maximum prices, a 15% markup
+rule on the legal base, and a retail chain on top. Ceilings get indexed and revised (cardio
+drugs dropped by up to 37% in July 2026), the sum floats against the dollar, and the
+company's own documents are scans, photos and Excel files from different departments.
+
+**Pipeline:** documents → ingest → human confirmation → ClientGraph → digital twin →
+optimizer → independent legality check → evaluation against simulation ground truth.
+
+- **Ingest** reads PDFs, scans, spreadsheets and email. Tables go through a column
+  dictionary, free text through an LLM with structured output, and every extracted value
+  carries a page and an exact quote. Nothing enters the calculation until a human confirms it.
+- **Optimizer** is a two-stage stochastic MILP over 30–50 weighted scenarios of exchange
+  rate, ceilings, freight and supplier failures, reduced from 1,000.
+- **Legality check** is a separate module over 17 rules from order No. 3735, with
+  mutation tests: a rule distorted from 15% to 16% gets caught.
+- **No LLM in the math.** Every number in the core is computed by code.
+
+**Results on the synthetic simulation:**
+- 100% legal across 10,000 scenarios; optimal on 50 of 50 against a brute-force oracle
+- +82.2M UZS/year over the client's current plan, VSS +7.3M
+- Digital twin margin from documents: 2.60% vs 2.43% ground truth
+- Document classification: 72/72 at the cleanest data level, 83/83 at the noisiest
+
+**Open:** the 15% rule needs a legal reading by a native Uzbek speaker, and the noisier
+data levels stop before the twin.
+
+**Stack:** Python, FastAPI, NumPy, SciPy, pandas, PyMuPDF, Tesseract OCR, OpenRouter

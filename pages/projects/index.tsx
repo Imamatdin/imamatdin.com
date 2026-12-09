@@ -30,6 +30,7 @@ interface PageProps {
 
 const ORDER = [
   'radiative-cooling-control',
+  'lagrange-rx',
   'zeroth-law-traffic',
   'sentinel',
   'thermotouch',
@@ -45,6 +46,7 @@ const CATEGORY: Record<string, string> = {
   thermotouch: 'hardware',
   sentinel: 'ai',
   'zeroth-law-traffic': 'ai',
+  'lagrange-rx': 'ai',
   'agentic-os': 'ai',
   flowcored: 'automation',
   buildcored: 'community',
