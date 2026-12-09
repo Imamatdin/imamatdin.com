@@ -1,0 +1,62 @@
+{
+  "dostoevsky-the-idiot": {
+    "local": "dostoevsky-the-idiot.edition.svg",
+    "source": "https://standardebooks.org/ebooks/fyodor-dostoevsky/the-idiot/eva-m-martin",
+    "spine": "#62583C",
+    "ink": "#FFFCF0"
+  },
+  "london-martin-eden": {
+    "local": "london-martin-eden.edition.svg",
+    "source": "https://standardebooks.org/ebooks/jack-london/martin-eden",
+    "spine": "#344752",
+    "ink": "#FFFCF0"
+  },
+  "london-call-of-the-wild": {
+    "local": "london-call-of-the-wild.edition.svg",
+    "source": "https://standardebooks.org/ebooks/jack-london/the-call-of-the-wild",
+    "spine": "#314F42",
+    "ink": "#FFFCF0"
+  },
+  "london-story-of-keesh": {
+    "local": "london-story-of-keesh.edition.jpg",
+    "remote": "https://cdn.eksmo.ru/v2/ITD000000001121570/COVER/cover1__w820.jpg",
+    "source": "https://eksmo.ru/book/skazanie-o-kishe-rasskazy-u-n-il-v-kanivtsa-ITD1121570/",
+    "spine": "#376C82",
+    "ink": "#FFFCF0"
+  },
+  "orwell-animal-farm": {
+    "local": "orwell-animal-farm.edition.jpg",
+    "remote": "https://www.williamdam.dk/products/4280061-large_default/animal-farm.jpg",
+    "source": "https://www.penguin.co.uk/books/486761/animal-farm-by-orwell-george/9780141036137",
+    "spine": "#922A23",
+    "ink": "#FFFCF0"
+  },
+  "orwell-nineteen-eighty-four": {
+    "local": "orwell-nineteen-eighty-four.edition.jpg",
+    "remote": "https://s3.antoineonline.com/catalog/product/9/7/9780141036144_1_01_7.jpg?bg-color=255%2C255%2C255&canvas=700%3A700&fit=bounds&height=700&optimize=high&width=700",
+    "source": "https://www.antoineonline.com/intr/en/p/1984-The%20dystopian%20classic%20reimagined%20with%20cover%20art%20by%20Shepard%20Fairey-Orwell%20%20George/9780141036144",
+    "spine": "#A81E22",
+    "ink": "#FFFCF0"
+  },
+  "stewart-calculus": {
+    "local": "stewart-calculus.edition.jpg",
+    "remote": "https://image.yes24.com/goods/98187271/XL",
+    "source": "https://www.cengage.uk/c/calculus-metric-edition-9e-stewart-clegg-watson/9780357113462/",
+    "spine": "#641D21",
+    "ink": "#FFFCF0"
+  },
+  "astafyev-tsar-fish": {
+    "local": "astafyev-tsar-fish.edition.jpg",
+    "remote": "https://cdn.azbooka.ru/cv/w1100/14b5acff-08f2-4bf2-897a-663040e19126.jpg",
+    "source": "https://azbooka.ru/books/tsar-ryba-a4x8",
+    "spine": "#711D36",
+    "ink": "#FFFCF0"
+  },
+  "kiely-inference-engineering": {
+    "local": "kiely-inference-engineering.edition.png",
+    "remote": "https://books.baseten.com/cdn/shop/files/ShopifyImage.png?v=1778003590&width=1946",
+    "source": "https://books.baseten.com/products/inference-engineering",
+    "spine": "#007E51",
+    "ink": "#FFFCF0"
+  }
+}

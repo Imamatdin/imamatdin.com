@@ -4,6 +4,25 @@ import matter from 'gray-matter';
 
 const booksDirectory = path.join(process.cwd(), 'content/books');
 
+interface CoverSource { local: string; remote?: string; source: string; spine: string; ink: string }
+const coverSources: Record<string, CoverSource> = JSON.parse(
+  fs.readFileSync(path.join(booksDirectory, 'cover-sources.json'), 'utf8')
+);
+
+function editionCover(slug: string, fallback: string | null) {
+  const entry = coverSources[slug];
+  if (!entry) return { coverImage: fallback, coverFallback: null };
+  const local = '/library/covers/' + entry.local;
+  const coverImage = fs.existsSync(path.join(process.cwd(), 'public/library/covers', entry.local))
+    ? local
+    : entry.remote ?? fallback;
+  return {
+    coverImage,
+    coverFallback: fallback,
+    ...(coverImage !== fallback ? { spineColor: entry.spine, textColor: entry.ink } : {}),
+  };
+}
+
 export type BookCollection = 'library' | 'foundations';
 
 // Core study texts, kept separate from the general reading library.
@@ -41,6 +60,7 @@ export interface Book {
   spineColor?: string | null;
   textColor?: string | null;
   coverImage?: string | null;
+  coverFallback?: string | null;
   category?: string | string[] | null;
   collection?: BookCollection | null;
 }
@@ -76,6 +96,7 @@ export function getAllBooks(): Book[] {
         textColor: data.textColor || null,
         coverImage: data.coverImage || null,
         ...data,
+        ...editionCover(slug, data.coverImage || null),
         collection: data.collection === 'foundations' || data.collection === 'library'
           ? data.collection
           : FOUNDATION_SLUGS.has(slug) ? 'foundations' : 'library',

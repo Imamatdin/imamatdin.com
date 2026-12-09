@@ -6,6 +6,7 @@ import { NextSeo } from 'next-seo';
 import { useState } from 'react';
 import { Eyebrow } from '../../components/Eyebrow';
 import { Bookshelf } from '../../components/library/Bookshelf';
+import { BookCover } from '../../components/library/BookCover';
 import { getAllBooks } from '../../lib/books';
 import type { BookCollection } from '../../lib/books';
 
@@ -23,6 +24,7 @@ interface Entry {
   setOrder: number;
   order: number;
   cover: string;
+  fallback: string | null;
   spine: string;
   ink: string;
   note: string;
@@ -52,14 +54,8 @@ const KINDS: { id: 'all' | Kind; label: string }[] = [
 function Row({ e }: { e: Entry }) {
   return (
     <Grid templateColumns="72px minmax(0, 1fr)" gap={5} py={5} borderBottom="1px solid" borderColor="border">
-      <NextLink href={`/library/${e.slug}`} aria-label={e.title}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={e.cover}
-          alt=""
-          loading="lazy"
-          style={{ width: 72, height: 108, objectFit: 'cover', display: 'block', boxShadow: '0 1px 0 var(--border)' }}
-        />
+      <NextLink href={`/library/${e.slug}`} aria-label={e.title} style={{ display: 'block', width: 72, height: 108 }}>
+        <BookCover src={e.cover} fallback={e.fallback} title={e.title} author={e.author} />
       </NextLink>
       <Box minW={0} overflowWrap="anywhere">
         <Text as="div" fontFamily="mono" fontSize="14px" fontWeight={500} lineHeight="1.4">
@@ -106,6 +102,7 @@ export default function Library({ entries }: LibraryProps) {
     title: e.title,
     author: e.author,
     cover: e.cover,
+    fallback: e.fallback,
     spine: e.spine,
     ink: e.ink,
     breakBefore: i > 0 && shown[i - 1].status !== e.status,
@@ -246,6 +243,7 @@ export const getStaticProps: GetStaticProps<LibraryProps> = async () => {
         setOrder: b.setOrder ?? 99,
         order: b.order ?? 99,
         cover: b.coverImage ?? '',
+        fallback: b.coverFallback ?? null,
         spine: b.spineColor ?? '#6F6E69',
         ink: b.textColor ?? '#FFFCF0',
         note: note.length > 360 ? `${note.slice(0, 357).trimEnd()}…` : note,

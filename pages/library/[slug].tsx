@@ -6,6 +6,7 @@ import { serialize } from 'next-mdx-remote/serialize';
 import { NextSeo } from 'next-seo';
 import NextLink from 'next/link';
 import { Eyebrow } from '../../components/Eyebrow';
+import { BookCover } from '../../components/library/BookCover';
 
 interface BookPageProps {
   book: Book;
@@ -31,14 +32,10 @@ export default function BookPage({ book, mdxSource }: BookPageProps) {
             / {foundations ? 'foundations' : [book.kind && book.kind !== 'book' ? book.kind : null, book.set].filter(Boolean).join(' · ') || 'read'}
           </Eyebrow>
 
-          {book.coverImage && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={book.coverImage}
-              alt={`Cover of ${book.title}`}
-              style={{ width: 132, height: 198, objectFit: 'cover', display: 'block' }}
-            />
-          )}
+          <Box w="132px" h="198px">
+            <BookCover src={book.coverImage} fallback={book.coverFallback} title={book.title}
+              author={book.author} alt={`Cover of ${book.title}`} eager />
+          </Box>
 
           {/* Book Header */}
           <VStack align="flex-start" spacing={2}>
