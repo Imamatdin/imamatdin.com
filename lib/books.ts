@@ -46,7 +46,7 @@ export interface Book {
   title: string;
   author: string;
   link?: string | null;
-  /** reading now, next in the plan, later (after applications), or read. */
+  /** Reading/started or finished; legacy plan statuses are normalized on load. */
   status?: 'reading' | 'next' | 'later' | 'finished' | 'want-to-read' | null;
   kind?: 'book' | 'essay' | 'talk' | null;
   /** The reading-plan set, e.g. "Set 2 · Oct 10–15", with its sort position. */
@@ -87,7 +87,6 @@ export function getAllBooks(): Book[] {
         title: data.title || slug,
         author: data.author || 'Unknown',
         link: data.link || `/books/${slug}`,
-        status: data.status || null,
         year: data.year || null,
         rating: data.rating || null,
         date: data.date || null,
@@ -95,6 +94,9 @@ export function getAllBooks(): Book[] {
         spineColor: data.spineColor || null,
         textColor: data.textColor || null,
         ...data,
+        // Preserve completed legacy entries (which had no explicit status).
+        // Treat every previously unfinished stage as reading/started.
+        status: data.status == null || data.status === 'finished' ? 'finished' : 'reading',
         ...editionCover(slug, data.coverImage || null),
         collection: data.collection === 'foundations' || data.collection === 'library'
           ? data.collection

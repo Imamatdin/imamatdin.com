@@ -10,7 +10,7 @@ import { BookCover } from '../../components/library/BookCover';
 import { getAllBooks } from '../../lib/books';
 import type { BookCollection } from '../../lib/books';
 
-type Status = 'reading' | 'next' | 'later' | 'finished';
+type Status = 'reading' | 'finished';
 type Kind = 'book' | 'essay' | 'talk';
 
 interface Entry {
@@ -20,7 +20,6 @@ interface Entry {
   kind: Kind;
   collection: BookCollection;
   status: Status;
-  set: string | null;
   setOrder: number;
   order: number;
   cover: string;
@@ -38,9 +37,7 @@ interface LibraryProps {
 }
 
 const STAGES: { status: Status; label: string }[] = [
-  { status: 'reading', label: 'reading now' },
-  { status: 'next', label: 'up next' },
-  { status: 'later', label: 'after the applications · from nov' },
+  { status: 'reading', label: 'reading / started' },
   { status: 'finished', label: 'read' },
 ];
 
@@ -110,7 +107,7 @@ export default function Library({ entries }: LibraryProps) {
 
   return (
     <>
-      <NextSeo title="Library | Imamatdin" description="What I'm reading, what's next, and what I've read." />
+      <NextSeo title="Library | Imamatdin" description="What I'm reading and what I've read." />
 
       <Container w="100%" minW={0} maxW="650px" py={4}>
         <Eyebrow mb={3}>index / library</Eyebrow>
@@ -118,7 +115,7 @@ export default function Library({ entries }: LibraryProps) {
           Library
         </Text>
         <Text as="div" fontFamily="mono" fontSize="13px" color="subtle" mt={3}>
-          Books, essays and talks: what I&apos;m reading, the plan for what&apos;s next, and what I&apos;ve read.
+          Books, essays and talks: what I&apos;m reading and what I&apos;ve read.
         </Text>
 
         <Flex as="nav" gap={5} mt={7} flexWrap="wrap" aria-label="Library collections">
@@ -186,28 +183,12 @@ export default function Library({ entries }: LibraryProps) {
         {STAGES.map(({ status, label }) => {
           const items = shown.filter((e) => e.status === status);
           if (!items.length) return null;
-          const sets = foundations ? [''] : Array.from(new Set(items.map((e) => e.set ?? '')));
           return (
             <Box as="section" key={status} mt={12}>
-              <Eyebrow color="text" mb={2}>
-                {foundations && status === 'later' ? 'planned' : label}
-              </Eyebrow>
-              {sets.map((set) => (
-                <Box key={set}>
-                  {set && status !== 'later' && (
-                    <Eyebrow mt={6} mb={1}>
-                      {set}
-                    </Eyebrow>
-                  )}
-                  <Box borderTop="1px solid" borderColor="border">
-                    {items
-                      .filter((e) => foundations || (e.set ?? '') === set)
-                      .map((e) => (
-                        <Row key={e.slug} e={e} />
-                      ))}
-                  </Box>
-                </Box>
-              ))}
+              <Eyebrow color="text" mb={2}>{label}</Eyebrow>
+              <Box borderTop="1px solid" borderColor="border">
+                {items.map((e) => <Row key={e.slug} e={e} />)}
+              </Box>
             </Box>
           );
         })}
@@ -224,14 +205,14 @@ const plain = (md: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const RANK: Record<Status, number> = { reading: 0, next: 1, later: 2, finished: 3 };
+const RANK: Record<Status, number> = { reading: 0, finished: 1 };
 
 export const getStaticProps: GetStaticProps<LibraryProps> = async () => {
   const entries: Entry[] = getAllBooks()
     .map((b) => {
       const body = (b.content ?? '').split('## My Notes')[0];
       const note = body.split(/\n\s*\n/).map(plain).find((p) => p.length > 0) ?? '';
-      const status: Status = b.status === 'reading' || b.status === 'next' || b.status === 'later' ? b.status : 'finished';
+      const status: Status = b.status === 'finished' ? 'finished' : 'reading';
       const date = b.date ? new Date(b.date) : null;
       return {
         slug: b.slug,
@@ -240,7 +221,6 @@ export const getStaticProps: GetStaticProps<LibraryProps> = async () => {
         kind: (b.kind as Kind) ?? 'book',
         collection: b.collection ?? 'library',
         status,
-        set: b.set ?? null,
         setOrder: b.setOrder ?? 99,
         order: b.order ?? 99,
         cover: b.coverImage ?? '',

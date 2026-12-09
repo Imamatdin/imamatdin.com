@@ -29,7 +29,7 @@ export default function BookPage({ book, mdxSource }: BookPageProps) {
             <NextLink href={libraryHref} className="ink-link">
               library
             </NextLink>{' '}
-            / {foundations ? 'foundations' : [book.kind && book.kind !== 'book' ? book.kind : null, book.set].filter(Boolean).join(' · ') || 'read'}
+            / {[foundations ? 'foundations' : null, book.kind && book.kind !== 'book' ? book.kind : null, book.status === 'finished' ? 'read' : 'reading / started'].filter(Boolean).join(' · ')}
           </Eyebrow>
 
           <Box w="132px" h="198px">
