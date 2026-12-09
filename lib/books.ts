@@ -4,6 +4,24 @@ import matter from 'gray-matter';
 
 const booksDirectory = path.join(process.cwd(), 'content/books');
 
+export type BookCollection = 'library' | 'foundations';
+
+// Core study texts, kept separate from the general reading library.
+// New books can opt into either collection in their frontmatter.
+const FOUNDATION_SLUGS = new Set([
+  'stewart-calculus',
+  'stroustrup-programming-principles',
+  'kleppner-introduction-to-mechanics',
+  'velleman-how-to-prove-it',
+  'polya-how-to-solve-it',
+  'strang-introduction-to-linear-algebra',
+  'harris-digital-design-and-computer-architecture',
+  'nand2tetris-elements-of-computing-systems',
+  'ostep-operating-systems-three-easy-pieces',
+  'lynch-park-modern-robotics',
+  'kiely-inference-engineering',
+]);
+
 export interface Book {
   slug: string;
   title: string;
@@ -24,6 +42,7 @@ export interface Book {
   textColor?: string | null;
   coverImage?: string | null;
   category?: string | string[] | null;
+  collection?: BookCollection | null;
 }
 
 export function getAllBooks(): Book[] {
@@ -57,6 +76,9 @@ export function getAllBooks(): Book[] {
         textColor: data.textColor || null,
         coverImage: data.coverImage || null,
         ...data,
+        collection: data.collection === 'foundations' || data.collection === 'library'
+          ? data.collection
+          : FOUNDATION_SLUGS.has(slug) ? 'foundations' : 'library',
       } as Book;
     });
 
