@@ -27,3 +27,26 @@
   .study :global(.title-row){padding:22px 0 16px;}
   .study :global(.chapter h2){font-size:clamp(30px,8vw,44px);}
 }
+
+/* Reading-column scale. Keep input sizes accessible and resize the actual canvases. */
+.study{--study-width:min(780px,calc(100vw - 24px));font-size:14px;}
+@media (max-width:480px){.study{--study-width:calc(100vw - 16px);}}
+
+.study :global(h1){font-size:clamp(34px,8vw,58px);}
+.study :global(.chapter h2){font-size:clamp(26px,6vw,36px);}
+.study :global(.chapter){padding:30px 0;}
+.study :global(.spec strong){font-size:clamp(24px,5vw,32px);}
+.study :global(.inspector .number){font-size:34px;}
+.study :global(.inspector .number small){font-size:20px;}
+@media (min-width:681px){
+  .study :global(.wrap){width:calc(100% - 44px);}
+  .study :global(.mast){height:44px;}
+  .study :global(.title-row){padding:22px 0 14px;grid-template-columns:minmax(0,1fr) 180px;gap:18px;}
+  .study :global(.intro){font-size:13px;}
+  .study :global(.instrument-body){grid-template-columns:minmax(0,1fr) 176px;}
+  .study :global(.field canvas){max-height:345px;}
+  .study :global(.instrument-head), .study :global(.instrument-foot){padding:10px 12px;gap:10px;}
+  .study :global(.inspector){padding:13px;gap:7px;}
+  .study :global(.chapter-grid){gap:24px;}
+  .study :global(.notes){gap:20px;}
+}

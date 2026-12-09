@@ -57,3 +57,31 @@
   .study :global(.lead h2), .study :global(.essay-aside h2), .study :global(#experiment .lead h2), .study :global(.footer h2){font-size:clamp(34px,9vw,54px);}
   .study :global(.stat strong){font-size:clamp(36px,10vw,60px);}
 }
+
+/* Reading-column scale. Keep input sizes accessible and resize the actual canvases. */
+.study{--study-width:min(780px,calc(100vw - 24px));font-size:14px;}
+@media (max-width:480px){.study{--study-width:calc(100vw - 16px);}}
+
+.study :global(h1){font-size:clamp(38px,9vw,60px);}
+.study :global(.hero-title h1 span){margin-top:8px;}
+.study :global(.specimen){height:clamp(260px,37vh,310px);}
+.study :global(.lead h2), .study :global(.essay-aside h2), .study :global(.lab .lead h2), .study :global(#experiment .lead h2), .study :global(.footer h2){font-size:clamp(28px,6vw,40px);}
+.study :global(.lead p), .study :global(.essay-body){font-size:14px;}
+.study :global(.stat strong){font-size:clamp(32px,7vw,48px);}
+.study :global(.outcome strong){font-size:34px;}
+.study :global(.chapter), .study :global(#lineage.chapter), .study :global(#experiment.chapter){padding:32px 0;}
+.study :global(.chapter-head), .study :global(#lineage .chapter-head), .study :global(#experiment .chapter-head){margin-bottom:18px;}
+@media (min-width:761px){
+  .study :global(.wrap){width:calc(100% - 44px);}
+  .study :global(.mast){height:44px;}
+  .study :global(.hero-title){padding-top:22px;grid-template-columns:minmax(0,1fr) minmax(180px,235px);gap:16px;}
+  .study :global(.hero-title p){font-size:14px;}
+  .study :global(.toolbar){gap:8px;grid-template-columns:auto minmax(80px,1fr) auto;}
+  .study :global(.mode-group button), .study :global(.play-group button){padding:9px 8px;}
+  .study :global(.essay-layout){grid-template-columns:minmax(145px,.8fr) minmax(0,1.35fr);gap:24px;}
+  .study :global(.lead), .study :global(.bench), .study :global(.arch-readout){gap:20px;}
+  .study :global(.architecture){gap:12px;}
+  .study :global(.bus){min-height:220px;}
+  .study :global(.bus:before), .study :global(.bus:after){width:12px;}
+  .study :global(.plate-right strong){font-size:28px;}
+}
