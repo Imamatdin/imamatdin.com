@@ -8,9 +8,11 @@ interface HeadProps {
   pupil: { x: number; y: number };
   asleep: boolean;
   animate: boolean;
+  /** Tempo multiplier from inner weather; 1 is the default speed. */
+  pace?: number;
 }
 
-export function Head({ ex, blink, pupil, asleep, animate }: HeadProps) {
+export function Head({ ex, blink, pupil, asleep, animate, pace = 1 }: HeadProps) {
   const mouth =
     ex.mouth.shape === 'frown' ? (
       <path
@@ -41,7 +43,7 @@ export function Head({ ex, blink, pupil, asleep, animate }: HeadProps) {
       <rect x="42" y="2" width="4" height="10" fill={C.subtle} />
       <circle cx="44" cy="4" r="4" fill={ex.led}>
         {animate && !asleep && (
-          <animate attributeName="opacity" values="1;.3;1" dur="1.6s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="1;.3;1" dur={`${(1.6 * pace).toFixed(2)}s`} repeatCount="indefinite" />
         )}
       </circle>
 

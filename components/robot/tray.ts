@@ -20,6 +20,7 @@ export interface TrayItem {
  */
 export const TRAY_ITEMS: TrayItem[] = [
   { id: 'say', label: 'say something' },
+  { id: 'feel', label: 'how are you?', when: (s) => !s.dnd },
   // Needs a keyboard, so it is not offered where there isn't one.
   { id: 'play', label: 'play a game', when: (_s, ctx) => !ctx.compact },
   { id: 'dance', label: 'play a set', when: (_s, ctx) => ctx.konami },
