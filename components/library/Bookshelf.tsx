@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
 import { BookCover } from './BookCover';
 
@@ -16,7 +16,7 @@ export interface ShelfBook {
 
 const SPINE_W = 38;
 const GAP = 4;
-const COVER_W = 148;
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const heightFor = (slug: string) => {
   let h = 2166136261;
@@ -24,14 +24,15 @@ const heightFor = (slug: string) => {
   return 196 + ((h >>> 0) % 27);
 };
 
-type OpenBook = { slug: string; side: 'left' | 'right'; width: number };
 type Drag = { id: number; x: number; y: number; left: number; moved: boolean };
 
-/** A native horizontal scroller. All books occupy fixed slots, and only the
- * selected book owns an image and a 3D transform. No scroll-linked rendering. */
+/** Native scrolling with lightweight spines. Opening reserves real space once,
+ * then animates only the cover transform; neighbouring books never overlap.
+ * No scroll-linked React rendering. */
 export function Bookshelf({ books }: { books: ShelfBook[] }) {
   const router = useRouter();
-  const [open, setOpen] = useState<OpenBook | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const anchor = useRef<number | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
@@ -59,10 +60,28 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
     return () => document.removeEventListener('pointerdown', closeOutside);
   }, [open]);
 
+  // Preserve the clicked spine's position when another book closes.
+  // Bring the complete opened book into view before paint.
+  useClientLayoutEffect(() => {
+    const row = rowRef.current;
+    const book = row?.querySelector<HTMLButtonElement>('.library-book.is-open');
+    if (!row || !book) { anchor.current = null; return; }
+    if (anchor.current !== null) {
+      row.scrollLeft += book.getBoundingClientRect().left - anchor.current;
+      anchor.current = null;
+    }
+    const viewport = row.getBoundingClientRect();
+    const rect = book.getBoundingClientRect();
+    if (rect.right > viewport.right - 2) {
+      row.scrollLeft += rect.right - viewport.right + 2;
+    } else if (rect.left < viewport.left + 2) {
+      row.scrollLeft += rect.left - viewport.left - 2;
+    }
+  }, [open]);
+
   const nudge = (direction: number) => {
     const row = rowRef.current;
     if (!row) return;
-    setOpen(null);
     row.scrollBy({
       left: direction * Math.max(SPINE_W + GAP, Math.round(row.clientWidth * 0.8)),
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
@@ -72,22 +91,12 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
   const select = (book: ShelfBook, event: MouseEvent<HTMLButtonElement>) => {
     const row = rowRef.current;
     if (!row) return;
-    if (open?.slug === book.slug) {
+    if (open === book.slug) {
       void router.push(`/library/${book.slug}`);
       return;
     }
-    const viewport = row.getBoundingClientRect();
-    const spine = event.currentTarget.getBoundingClientRect();
-    const left = Math.max(0, spine.left - viewport.left - GAP);
-    const right = Math.max(0, viewport.right - spine.right - GAP);
-    const side = right >= left ? 'right' : 'left';
-    const width = Math.min(COVER_W, Math.floor(Math.max(left, right)));
-    if (width < 48) {
-      // Extremely narrow viewport: don't trap the book in an unusable preview.
-      void router.push(`/library/${book.slug}`);
-      return;
-    }
-    setOpen({ slug: book.slug, side, width });
+    anchor.current = event.currentTarget.getBoundingClientRect().left;
+    setOpen(book.slug);
   };
 
   // Touch and pen keep their browser-native momentum and vertical gesture
@@ -141,26 +150,31 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
         onKeyDown={(event) => { if (event.key === 'Escape') setOpen(null); }}
       >
         {books.map((book) => {
-          const active = open?.slug === book.slug ? open : null;
+          const active = open === book.slug;
+          const height = heightFor(book.slug);
           const style = {
-            '--book-height': `${heightFor(book.slug)}px`,
+            '--book-height': `${height}px`,
+            '--book-natural-cover-width': `${Math.round(height * 2 / 3)}px`,
             '--book-spine': book.spine,
             '--book-ink': book.ink,
             marginInlineStart: book.breakBefore ? 22 : 0,
           } as CSSProperties;
           return (
             <button key={book.slug} type="button"
-              className={`library-spine${active ? ' is-open' : ''}`}
+              className={`library-book${active ? ' is-open' : ''}`}
               style={style}
               title={`${book.title} — ${book.author}`}
               aria-label={`${book.title} by ${book.author}${active ? ', open book page' : ', show cover'}`}
               aria-expanded={!!active}
               onClick={(event) => select(book, event)}
             >
-              <span className="library-spine-title">{book.title}</span>
+              <span className="library-spine">
+                <span className="library-spine-label">
+                  <span className="library-spine-title">{book.title.split(':')[0].trim()}</span>
+                </span>
+              </span>
               {active && (
-                <span className={`library-reveal reveal-${active.side}`}
-                  style={{ width: active.width }}>
+                <span className="library-reveal">
                   <BookCover src={book.cover} fallback={book.fallback}
                     title={book.title} author={book.author} eager />
                 </span>
@@ -172,7 +186,7 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
       <div className="library-plank" aria-hidden="true" />
       <div className="library-shelf-controls">
         <span className="library-shelf-hint">
-          {open ? 'tap again to open · esc to close' : 'swipe or drag to browse'}
+          {open ? 'click or tap again to read' : 'swipe or drag to browse'}
         </span>
         <div className="library-shelf-arrows">
           <button type="button" aria-label="Scroll shelf left" onClick={() => nudge(-1)}>←</button>

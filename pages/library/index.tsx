@@ -129,6 +129,7 @@ export default function Library({ entries }: LibraryProps) {
             <Box
               key={c.id}
               as={NextLink}
+              className="library-collection-link"
               href={c.href}
               shallow
               scroll={false}
@@ -157,7 +158,7 @@ export default function Library({ entries }: LibraryProps) {
         </Box>
 
         {!foundations && (
-        <Flex gap={5} mt={10} flexWrap="wrap" role="tablist" aria-label="Filter by kind">
+        <Flex gap={5} mt={6} flexWrap="wrap" role="tablist" aria-label="Filter by kind">
           {KINDS.map((k) => (
             <Box
               as="button"
