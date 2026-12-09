@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { BookCover } from './BookCover';
 
 export interface ShelfBook {
@@ -15,24 +15,76 @@ export interface ShelfBook {
 }
 
 const SPINE_W = 38;
+const COVER_W = 144;
 const GAP = 4;
-const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-
-const heightFor = (slug: string) => {
-  let h = 2166136261;
-  for (let i = 0; i < slug.length; i++) h = Math.imul(h ^ slug.charCodeAt(i), 16777619);
-  return 196 + ((h >>> 0) % 27);
-};
+const STAGE_GAP = 22;
+const SHELF_PADDING = 8;
+const TURN_MS = 380; // Must match --shelf-turn in library.css.
 
 type Drag = { id: number; x: number; y: number; left: number; moved: boolean };
 
-/** Native scrolling with lightweight spines. Opening reserves real space once,
- * then animates only the cover transform; neighbouring books never overlap.
- * No scroll-linked React rendering. */
+interface VolumeProps {
+  book: ShelfBook;
+  active: boolean;
+  onSelect: (book: ShelfBook) => void;
+  onHover: (event: PointerEvent<HTMLButtonElement>, title: string) => void;
+  onLeave: () => void;
+}
+
+/** Mount artwork only while turning/open; keep it alive through the reverse
+ * transition. The lightweight hinge stays mounted so a new selection never
+ * starts from a freshly inserted, already-open transform. */
+function Volume({ book, active, onSelect, onHover, onLeave }: VolumeProps) {
+  const [retained, setRetained] = useState(false);
+  useEffect(() => {
+    if (active) {
+      setRetained(true);
+      return;
+    }
+    if (!retained) return;
+    const timeout = window.setTimeout(() => setRetained(false), TURN_MS + 60);
+    return () => window.clearTimeout(timeout);
+  }, [active, retained]);
+
+  const hasCover = active || retained;
+  const style = {
+    '--book-spine': book.spine,
+    '--book-ink': book.ink,
+    marginInlineStart: book.breakBefore ? STAGE_GAP : 0,
+  } as CSSProperties;
+  return (
+    <button type="button"
+      className={`library-book${active ? ' is-open' : ''}${hasCover ? ' has-cover' : ''}`}
+      style={style}
+      onPointerEnter={(event) => onHover(event, book.title)}
+      onPointerLeave={onLeave}
+      aria-label={`${book.title} by ${book.author}${active ? ', open book page' : ', show cover'}`}
+      aria-expanded={active}
+      onClick={() => onSelect(book)}
+    >
+      <span className="library-object" aria-hidden="true">
+        <span className="library-spine">
+          <span className="library-spine-label">
+            <span className="library-spine-title">{book.title.split(':')[0].trim()}</span>
+          </span>
+        </span>
+        <span className="library-reveal">
+          {hasCover && (
+            <BookCover src={book.cover} fallback={book.fallback}
+              title={book.title} author={book.author} eager />
+          )}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/** Native horizontal scroll plus reversible CSS width/hinge transitions.
+ * Only opening and closing volumes render artwork. No scroll-linked state. */
 export function Bookshelf({ books }: { books: ShelfBook[] }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
-  const anchor = useRef<number | null>(null);
+  const revealTimer = useRef<number | undefined>(undefined);
   const rowRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -96,26 +148,43 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
     return () => document.removeEventListener('pointerdown', closeOutside);
   }, [open]);
 
-  // Preserve the clicked spine's position when another book closes.
-  // Bring the complete opened book into view before paint.
-  useClientLayoutEffect(() => {
+  // Let the browser scroll smoothly to the selected book's final position.
+  // A second, bounded check handles the growing scroll range at the far end.
+  // Manual scroll gestures cancel the check, so it never fights the reader.
+  const cancelReveal = () => {
+    window.clearTimeout(revealTimer.current);
+    revealTimer.current = undefined;
+  };
+  useEffect(() => {
+    if (!open) return;
     const row = rowRef.current;
-    const book = row?.querySelector<HTMLButtonElement>('.library-book.is-open');
-    if (!row || !book) { anchor.current = null; return; }
-    if (anchor.current !== null) {
-      row.scrollLeft += book.getBoundingClientRect().left - anchor.current;
-      anchor.current = null;
+    const index = books.findIndex((book) => book.slug === open);
+    if (!row || index < 0) return;
+    let left = SHELF_PADDING + index * (SPINE_W + GAP);
+    for (let i = 0; i <= index; i++) {
+      if (books[i].breakBefore) left += STAGE_GAP;
     }
-    const viewport = row.getBoundingClientRect();
-    const rect = book.getBoundingClientRect();
-    if (rect.right > viewport.right - 2) {
-      row.scrollLeft += rect.right - viewport.right + 2;
-    } else if (rect.left < viewport.left + 2) {
-      row.scrollLeft += rect.left - viewport.left - 2;
-    }
-  }, [open]);
+    const width = SPINE_W + COVER_W;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reveal = () => {
+      const visibleLeft = row.scrollLeft;
+      const visibleRight = visibleLeft + row.clientWidth;
+      let next = visibleLeft;
+      if (left < visibleLeft + SHELF_PADDING) next = left - SHELF_PADDING;
+      else if (left + width + SHELF_PADDING > visibleRight) {
+        next = left + width + SHELF_PADDING - row.clientWidth;
+      }
+      if (Math.abs(next - visibleLeft) > 2) {
+        row.scrollTo({ left: Math.max(0, next), behavior: reduced ? 'auto' : 'smooth' });
+      }
+    };
+    reveal();
+    revealTimer.current = window.setTimeout(reveal, TURN_MS + 40);
+    return () => window.clearTimeout(revealTimer.current);
+  }, [open, books]);
 
   const nudge = (direction: number) => {
+    cancelReveal();
     const row = rowRef.current;
     if (!row) return;
     row.scrollBy({
@@ -124,20 +193,19 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
     });
   };
 
-  const select = (book: ShelfBook, event: MouseEvent<HTMLButtonElement>) => {
-    const row = rowRef.current;
-    if (!row) return;
+  const select = (book: ShelfBook) => {
+    hideTooltip();
     if (open === book.slug) {
       void router.push(`/library/${book.slug}`);
       return;
     }
-    anchor.current = event.currentTarget.getBoundingClientRect().left;
     setOpen(book.slug);
   };
 
   // Touch and pen keep their browser-native momentum and vertical gesture
   // handling. This small enhancement enables grab-to-scroll for a mouse.
   const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    cancelReveal();
     suppressClick.current = false;
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY,
@@ -173,7 +241,7 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
   return (
     <section className="library-shelf" aria-label="Interactive bookshelf">
       <div ref={rowRef} className="library-shelf-scroll"
-        onPointerDown={pointerDown} onPointerMove={pointerMove}
+        onPointerDown={pointerDown} onPointerMove={pointerMove} onWheel={cancelReveal}
         onPointerUp={pointerEnd} onPointerCancel={pointerEnd}
         onLostPointerCapture={pointerEnd}
         onPointerLeave={(event) => { if (!drag.current?.moved) pointerEnd(event); }}
@@ -186,40 +254,10 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
         }}
         onKeyDown={(event) => { if (event.key === 'Escape') setOpen(null); }}
       >
-        {books.map((book) => {
-          const active = open === book.slug;
-          const height = heightFor(book.slug);
-          const style = {
-            '--book-height': `${height}px`,
-            '--book-natural-cover-width': `${Math.round(height * 2 / 3)}px`,
-            '--book-spine': book.spine,
-            '--book-ink': book.ink,
-            marginInlineStart: book.breakBefore ? 22 : 0,
-          } as CSSProperties;
-          return (
-            <button key={book.slug} type="button"
-              className={`library-book${active ? ' is-open' : ''}`}
-              style={style}
-              onPointerEnter={(event) => showTooltip(event, book.title)}
-              onPointerLeave={hideTooltip}
-              aria-label={`${book.title} by ${book.author}${active ? ', open book page' : ', show cover'}`}
-              aria-expanded={!!active}
-              onClick={(event) => select(book, event)}
-            >
-              <span className="library-spine">
-                <span className="library-spine-label">
-                  <span className="library-spine-title">{book.title.split(':')[0].trim()}</span>
-                </span>
-              </span>
-              {active && (
-                <span className="library-reveal">
-                  <BookCover src={book.cover} fallback={book.fallback}
-                    title={book.title} author={book.author} eager />
-                </span>
-              )}
-            </button>
-          );
-        })}
+        {books.map((book) => (
+          <Volume key={book.slug} book={book} active={open === book.slug}
+            onSelect={select} onHover={showTooltip} onLeave={hideTooltip} />
+        ))}
       </div>
       <div className="library-plank" aria-hidden="true" />
       <div ref={tooltipRef} className="library-shelf-tooltip" aria-hidden="true" hidden />
