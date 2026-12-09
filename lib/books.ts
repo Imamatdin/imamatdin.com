@@ -94,7 +94,6 @@ export function getAllBooks(): Book[] {
         content: content || null,
         spineColor: data.spineColor || null,
         textColor: data.textColor || null,
-        coverImage: data.coverImage || null,
         ...data,
         ...editionCover(slug, data.coverImage || null),
         collection: data.collection === 'foundations' || data.collection === 'library'
