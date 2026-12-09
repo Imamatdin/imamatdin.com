@@ -7,10 +7,18 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import NextLink from 'next/link';
+import dynamic from 'next/dynamic';
 import { GetStaticProps, GetStaticPaths } from 'next';
 import { NextSeo } from 'next-seo';
 import { Project, getProjects, getProjectBySlug } from '../../lib/projects';
 import ReactMarkdown from 'react-markdown';
+
+const studies = {
+  'thermotouch': dynamic(() => import('../../components/project-studies/ThermoTouch')),
+  'sentinel': dynamic(() => import('../../components/project-studies/Sentinel')),
+  'radiative-cooling-control': dynamic(() => import('../../components/project-studies/Cooling')),
+  'zeroth-law-traffic': dynamic(() => import('../../components/project-studies/ZerothLaw')),
+};
 
 interface PageProps {
   project: Project;
@@ -20,6 +28,18 @@ const ProjectDetailPage = ({ project }: PageProps) => {
 
   if (!project) {
     return <Text>Loading...</Text>;
+  }
+
+  const Study = Object.prototype.hasOwnProperty.call(studies, project.slug)
+    ? studies[project.slug as keyof typeof studies]
+    : undefined;
+  if (Study) {
+    return (
+      <>
+        <NextSeo title={`${project.title} | Projects`} description={project.description} canonical={`https://imamatdin.com/projects/${project.slug}`} />
+        <Study key={project.slug} />
+      </>
+    );
   }
 
   const formatDate = (dateStr: string) => {
