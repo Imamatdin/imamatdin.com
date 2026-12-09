@@ -30,7 +30,8 @@ const RobotCompanion = dynamic(() => import("./robot/RobotCompanion"), { ssr: fa
 // NavLink with terminal styling and keyboard hint
 function NavLink({ href, children, shortcut }: { href: string; children: string; shortcut?: string }) {
   const router = useRouter();
-  const isActive = router.asPath === href || router.asPath.startsWith(href + '/');
+  const pathname = router.pathname;
+  const isActive = pathname === href || pathname.startsWith(href + '/');
 
   return (
     <NextLink href={href} passHref>
@@ -96,7 +97,7 @@ function Logo() {
 
 function Layout({ children }: PropsWithChildren) {
   return (
-    <Container maxW="72ch" centerContent>
+    <Container w="100%" minW={0} maxW="72ch" centerContent>
       {/* Header: Logo + Now + Theme Toggle */}
       <Box
         display="flex"
@@ -136,7 +137,7 @@ function Layout({ children }: PropsWithChildren) {
       </Box>
 
       {/* Main content */}
-      <VStack width="100%" pt={0} pb={8} align="flex-start" spacing={4}>
+      <VStack as="main" width="100%" maxW="100%" minW={0} pt={0} pb={8} align="stretch" spacing={4}>
         {children}
       </VStack>
 

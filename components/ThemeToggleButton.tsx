@@ -71,8 +71,11 @@ function useSiteMode() {
 
   useEffect(() => {
     const current = document.documentElement.getAttribute('data-mode') as SiteMode | null;
-    if (current && MODES.some((m) => m.id === current)) setModeState(current);
-  }, []);
+    if (current && MODES.some((m) => m.id === current)) {
+      setModeState(current);
+      setColorMode(current === 'night' ? 'dark' : 'light');
+    }
+  }, [setColorMode]);
 
   const apply = useCallback(
     (next: SiteMode) => {
@@ -86,14 +89,23 @@ function useSiteMode() {
     [setColorMode]
   );
 
-  // The new mode floods out from (x, y) as a growing circle, the way ink
-  // spreads on paper. Falls back to an instant swap without View Transitions.
+  const activeTransition = useRef<{ finished: Promise<void>; skipTransition?: () => void } | null>(null);
+  const changeId = useRef(0);
+
+  // Keep the ink reveal, but make rapid changes and rejected/skipped
+  // transitions safe. The most recent selection always wins.
   const setMode = useCallback(
     (next: SiteMode, x: number, y: number) => {
       const root = document.documentElement;
-      const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void>; skipTransition?: () => void } };
+      const id = ++changeId.current;
+      activeTransition.current?.skipTransition?.();
+      activeTransition.current = null;
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!doc.startViewTransition || still) {
+      // Touch browsers can resize their visual viewport during a snapshot.
+      // Use an immediate, reliable palette swap on touch and reduced motion.
+      if (!doc.startViewTransition || still || window.matchMedia('(pointer: coarse)').matches) {
+        root.classList.remove('ink-transition');
         apply(next);
         return;
       }
@@ -104,8 +116,24 @@ function useSiteMode() {
         `${Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))}px`
       );
       root.classList.add('ink-transition');
-      const transition = doc.startViewTransition(() => flushSync(() => apply(next)));
-      transition.finished.finally(() => root.classList.remove('ink-transition'));
+      const finish = () => {
+        if (id !== changeId.current) return;
+        activeTransition.current = null;
+        root.classList.remove('ink-transition');
+      };
+      try {
+        const transition = doc.startViewTransition(() => {
+          if (id === changeId.current) flushSync(() => apply(next));
+        });
+        activeTransition.current = transition;
+        void transition.finished.then(finish, () => {
+          if (id === changeId.current) apply(next);
+          finish();
+        });
+      } catch {
+        apply(next);
+        finish();
+      }
     },
     [apply]
   );
@@ -123,7 +151,9 @@ export const ThemeToggleButton = () => {
   const [open, setOpen] = useState(false);
   const [tick, setTick] = useState(0);
   const closeTimer = useRef<number>();
-  const lastPointer = useRef<string>('mouse');
+  const lastPointer = useRef<string>('');
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // The command palette asks for a cycle without knowing about the modes.
   useEffect(() => {
@@ -138,13 +168,29 @@ export const ThemeToggleButton = () => {
   useEffect(() => {
     if (!open) return;
     const id = window.setInterval(() => setTick((t) => t + 1), 260);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        window.clearTimeout(closeTimer.current);
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    const onOutside = (e: PointerEvent) => {
+      if (!pickerRef.current?.contains(e.target as Node)) {
+        window.clearTimeout(closeTimer.current);
+        setOpen(false);
+      }
+    };
     window.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onOutside);
     return () => {
       window.clearInterval(id);
       window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onOutside);
     };
   }, [open]);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   const show = () => {
     window.clearTimeout(closeTimer.current);
@@ -155,7 +201,8 @@ export const ThemeToggleButton = () => {
   };
 
   const cycle = (e: React.MouseEvent<HTMLElement>) => {
-    if (lastPointer.current === 'touch') {
+    window.clearTimeout(closeTimer.current);
+    if (e.detail === 0 || lastPointer.current !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       setOpen((o) => !o);
       return;
     }
@@ -165,19 +212,24 @@ export const ThemeToggleButton = () => {
 
   return (
     <Box
+      ref={pickerRef}
       position="relative"
-      onMouseEnter={show}
-      onMouseLeave={hide}
-      onFocus={show}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) show();
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) hide();
+      }}
       onBlur={(e: React.FocusEvent<HTMLDivElement>) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) hide();
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) hide();
       }}
     >
       <Box
         as="button"
         type="button"
-        aria-label={`Colour mode: ${mode}. Click to cycle, hover to choose.`}
-        aria-haspopup="true"
+        ref={triggerRef}
+        aria-label={`Colour mode: ${mode}. Choose a colour mode.`}
+        aria-controls="site-mode-picker"
         aria-expanded={open}
         onPointerDown={(e: React.PointerEvent) => {
           lastPointer.current = e.pointerType;
@@ -205,7 +257,7 @@ export const ThemeToggleButton = () => {
         visibility={open ? 'visible' : 'hidden'}
         transition="opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1), transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.15s"
       >
-        <Box role="radiogroup" aria-label="Colour mode" display="flex" gap="6px" p="6px" bg="background" border="1px solid" borderColor="border">
+        <Box id="site-mode-picker" role="group" aria-label="Colour mode" display="flex" gap="6px" p="6px" bg="background" border="1px solid" borderColor="border">
           {MODES.map((m) => {
             const active = m.id === mode;
             const frame = m.frames[tick % m.frames.length];
@@ -214,13 +266,14 @@ export const ThemeToggleButton = () => {
                 as="button"
                 type="button"
                 key={m.id}
-                role="radio"
-                aria-checked={active}
+                aria-pressed={active}
                 onClick={(e: React.MouseEvent<HTMLElement>) => {
-                  setMode(m.id, ...centre(e.currentTarget));
-                  if (lastPointer.current === 'touch') setOpen(false);
+                  window.clearTimeout(closeTimer.current);
+                  if (!active) setMode(m.id, ...centre(e.currentTarget));
+                  setOpen(false);
+                  if (e.detail === 0) triggerRef.current?.focus();
                 }}
-                width="78px"
+                width={{ base: '66px', sm: '78px' }}
                 textAlign="left"
                 sx={{ '&:hover .tile-name': { color: 'var(--text)' } }}
               >

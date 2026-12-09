@@ -1,11 +1,13 @@
 import { Box, Container, Flex, Grid, Link as ChakraLink, Text } from '@chakra-ui/react';
 import { GetStaticProps } from 'next';
 import NextLink from 'next/link';
+import { useRouter } from 'next/router';
 import { NextSeo } from 'next-seo';
 import { useState } from 'react';
 import { Eyebrow } from '../../components/Eyebrow';
 import { Bookshelf } from '../../components/library/Bookshelf';
 import { getAllBooks } from '../../lib/books';
+import type { BookCollection } from '../../lib/books';
 
 type Status = 'reading' | 'next' | 'later' | 'finished';
 type Kind = 'book' | 'essay' | 'talk';
@@ -15,6 +17,7 @@ interface Entry {
   title: string;
   author: string;
   kind: Kind;
+  collection: BookCollection;
   status: Status;
   set: string | null;
   setOrder: number;
@@ -48,7 +51,7 @@ const KINDS: { id: 'all' | Kind; label: string }[] = [
 
 function Row({ e }: { e: Entry }) {
   return (
-    <Grid templateColumns="72px 1fr" gap={5} py={5} borderBottom="1px solid" borderColor="border">
+    <Grid templateColumns="72px minmax(0, 1fr)" gap={5} py={5} borderBottom="1px solid" borderColor="border">
       <NextLink href={`/library/${e.slug}`} aria-label={e.title}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -58,7 +61,7 @@ function Row({ e }: { e: Entry }) {
           style={{ width: 72, height: 108, objectFit: 'cover', display: 'block', boxShadow: '0 1px 0 var(--border)' }}
         />
       </NextLink>
-      <Box minW={0}>
+      <Box minW={0} overflowWrap="anywhere">
         <Text as="div" fontFamily="mono" fontSize="14px" fontWeight={500} lineHeight="1.4">
           <NextLink href={`/library/${e.slug}`} className="ink-link">
             {e.title}
@@ -90,25 +93,29 @@ function Row({ e }: { e: Entry }) {
 }
 
 export default function Library({ entries }: LibraryProps) {
+  const router = useRouter();
+  const collection: BookCollection = router.query.collection === 'foundations' ? 'foundations' : 'library';
+  const foundations = collection === 'foundations';
   const [kind, setKind] = useState<'all' | Kind>('all');
-  const shown = entries.filter((e) => kind === 'all' || e.kind === kind);
-  const count = (k: 'all' | Kind) => entries.filter((e) => k === 'all' || e.kind === k).length;
+  const selected = entries.filter((e) => e.collection === collection);
+  const shown = selected.filter((e) => foundations || kind === 'all' || e.kind === kind);
+  const count = (k: 'all' | Kind) => selected.filter((e) => k === 'all' || e.kind === k).length;
 
-  const shelf = entries.map((e, i) => ({
+  const shelf = shown.map((e, i) => ({
     slug: e.slug,
     title: e.title,
     author: e.author,
     cover: e.cover,
     spine: e.spine,
     ink: e.ink,
-    breakBefore: i > 0 && entries[i - 1].status !== e.status,
+    breakBefore: i > 0 && shown[i - 1].status !== e.status,
   }));
 
   return (
     <>
       <NextSeo title="Library | Imamatdin" description="What I'm reading, what's next, and what I've read." />
 
-      <Container maxW="650px" py={4}>
+      <Container w="100%" minW={0} maxW="650px" py={4}>
         <Eyebrow mb={3}>index / library</Eyebrow>
         <Text as="div" fontFamily="mono" fontSize="28px" fontWeight={400} letterSpacing="-0.04em" lineHeight="1.1" color="text">
           Library
@@ -117,10 +124,42 @@ export default function Library({ entries }: LibraryProps) {
           Books, essays and talks: what I&apos;m reading, the plan for what&apos;s next, and what I&apos;ve read.
         </Text>
 
-        <Box mt={8}>
-          <Bookshelf books={shelf} />
+        <Flex as="nav" gap={5} mt={7} flexWrap="wrap" aria-label="Library collections">
+          {([
+            { id: 'library', label: 'reading library', href: '/library' },
+            { id: 'foundations', label: 'foundations', href: '/library?collection=foundations' },
+          ] as const).map((c) => (
+            <Box
+              key={c.id}
+              as={NextLink}
+              href={c.href}
+              shallow
+              scroll={false}
+              aria-current={collection === c.id ? 'page' : undefined}
+              fontFamily="mono"
+              fontSize="13px"
+              pb="3px"
+              borderBottom="1px solid"
+              borderColor={collection === c.id ? 'text' : 'transparent'}
+              color={collection === c.id ? 'text' : 'subtle'}
+              _hover={{ color: 'text' }}
+              _focusVisible={{ outline: '2px solid', outlineOffset: '3px' }}
+            >
+              {c.label}{' '}
+              <Box as="span" color="subtle">{entries.filter((e) => e.collection === c.id).length}</Box>
+            </Box>
+          ))}
+        </Flex>
+        {foundations && (
+          <Text as="div" fontFamily="mono" fontSize="12px" color="subtle" mt={4}>
+            Mathematics, physics, computer science and engineering. The books I study from.
+          </Text>
+        )}
+        <Box mt={5} w="100%" minW={0} maxW="100%">
+          <Bookshelf key={collection + (foundations ? '' : kind)} books={shelf} />
         </Box>
 
+        {!foundations && (
         <Flex gap={5} mt={10} flexWrap="wrap" role="tablist" aria-label="Filter by kind">
           {KINDS.map((k) => (
             <Box
@@ -144,15 +183,16 @@ export default function Library({ entries }: LibraryProps) {
             </Box>
           ))}
         </Flex>
+        )}
 
         {STAGES.map(({ status, label }) => {
           const items = shown.filter((e) => e.status === status);
           if (!items.length) return null;
-          const sets = Array.from(new Set(items.map((e) => e.set ?? '')));
+          const sets = foundations ? [''] : Array.from(new Set(items.map((e) => e.set ?? '')));
           return (
             <Box as="section" key={status} mt={12}>
               <Eyebrow color="text" mb={2}>
-                {label}
+                {foundations && status === 'later' ? 'planned' : label}
               </Eyebrow>
               {sets.map((set) => (
                 <Box key={set}>
@@ -163,7 +203,7 @@ export default function Library({ entries }: LibraryProps) {
                   )}
                   <Box borderTop="1px solid" borderColor="border">
                     {items
-                      .filter((e) => (e.set ?? '') === set)
+                      .filter((e) => foundations || (e.set ?? '') === set)
                       .map((e) => (
                         <Row key={e.slug} e={e} />
                       ))}
@@ -200,6 +240,7 @@ export const getStaticProps: GetStaticProps<LibraryProps> = async () => {
         title: b.title,
         author: b.author,
         kind: (b.kind as Kind) ?? 'book',
+        collection: b.collection ?? 'library',
         status,
         set: b.set ?? null,
         setOrder: b.setOrder ?? 99,

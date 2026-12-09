@@ -13,6 +13,8 @@ interface BookPageProps {
 }
 
 export default function BookPage({ book, mdxSource }: BookPageProps) {
+  const foundations = book.collection === 'foundations';
+  const libraryHref = foundations ? '/library?collection=foundations' : '/library';
   return (
     <>
       <NextSeo
@@ -23,10 +25,10 @@ export default function BookPage({ book, mdxSource }: BookPageProps) {
       <Container maxW="650px" py={4}>
         <VStack align="stretch" spacing={6}>
           <Eyebrow>
-            <NextLink href="/library" className="ink-link">
+            <NextLink href={libraryHref} className="ink-link">
               library
             </NextLink>{' '}
-            / {[book.kind && book.kind !== 'book' ? book.kind : null, book.set].filter(Boolean).join(' · ') || 'read'}
+            / {foundations ? 'foundations' : [book.kind && book.kind !== 'book' ? book.kind : null, book.set].filter(Boolean).join(' · ') || 'read'}
           </Eyebrow>
 
           {book.coverImage && (
@@ -108,7 +110,7 @@ export default function BookPage({ book, mdxSource }: BookPageProps) {
 
           {/* Back to Library Link */}
           <Box pt={6} borderTop="1px solid" borderColor="border">
-            <NextLink href="/library" passHref legacyBehavior>
+            <NextLink href={libraryHref} passHref legacyBehavior>
               <ChakraLink
                 fontFamily="mono"
                 fontSize="sm"

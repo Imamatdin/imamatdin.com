@@ -1,5 +1,5 @@
 import type { AppProps } from 'next/app';
-import { ChakraProvider, extendTheme, type ThemeConfig } from '@chakra-ui/react';
+import { Box, ChakraProvider, extendTheme, type ThemeConfig } from '@chakra-ui/react';
 import { Prose, withProse } from '@nikolovlazar/chakra-ui-prose';
 import Layout from '../components/Layout';
 import { CommandPalette } from '../components/CommandPalette';
@@ -86,7 +86,9 @@ const theme = extendTheme(
 
 const getDefaultLayout = (page: ReactElement) => (
   <Layout>
-    <Prose>{page}</Prose>
+    <Box w="100%" maxW="100%" minW={0}>
+      <Prose>{page}</Prose>
+    </Box>
   </Layout>
 );
 
