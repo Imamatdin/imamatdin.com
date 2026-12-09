@@ -15,7 +15,7 @@ export async function cacheLibraryCovers() {
       try { await fs.access(target); return; } catch {}
       const response = await fetch(entry.remote, { signal: controller.signal, headers: { 'User-Agent': 'imamatdin.com library cover cache' } });
       if (!response.ok || !response.body) throw new Error('HTTP ' + response.status);
-      const expected = entry.local.endsWith('.png') ? 'png' : 'jpg';
+      const expected = entry.local.split('.').pop();
       const reader = response.body.getReader();
       const chunks = [];
       let total = 0;
@@ -29,7 +29,9 @@ export async function cacheLibraryCovers() {
       const image = Buffer.concat(chunks);
       const valid = expected === 'png'
         ? image.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
-        : image[0] === 255 && image[1] === 216 && image[2] === 255;
+        : expected === 'webp'
+          ? image.toString('ascii', 0, 4) === 'RIFF' && image.toString('ascii', 8, 12) === 'WEBP'
+          : image[0] === 255 && image[1] === 216 && image[2] === 255;
       if (!valid || image.length < 2048) throw new Error('invalid image');
       // Write only after receiving and checking the entire file.
       await fs.writeFile(target, image);

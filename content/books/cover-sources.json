@@ -58,5 +58,12 @@
     "source": "https://books.baseten.com/products/inference-engineering",
     "spine": "#007E51",
     "ink": "#FFFCF0"
+  },
+  "atlas-getting-the-words-right": {
+    "local": "atlas-getting-the-words-right.edition.webp",
+    "remote": "https://www.agorawriting.com/picture/utilities/atlascover.webp",
+    "source": "https://www.agorawriting.com/resources",
+    "spine": "#283E50",
+    "ink": "#FFFCF0"
   }
 }
