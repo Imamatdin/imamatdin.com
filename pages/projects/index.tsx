@@ -56,7 +56,7 @@ const CATEGORIES = ['research', 'hardware', 'ai', 'automation', 'community'];
 const METRICS = [
   { value: '94.4%', label: 'water saved, seattle', slug: 'radiative-cooling-control' },
   { value: '1,500+', label: 'builders', slug: 'buildcored' },
-  { value: '10–15×', label: 'faster cooling than peltier', slug: 'thermotouch' },
+  { value: '10–15×', label: 'faster cooling than peltier, simulated', slug: 'thermotouch' },
   { value: '50+ yr', label: 'satellite record', slug: 'aral-basin-platform' },
 ];
 
@@ -93,7 +93,7 @@ const CAPTION: Record<Panel, string> = {
 
 const STATUS: Record<Project['status'], { label: string; dot: string; color: string }> = {
   'in-progress': { label: 'building', dot: '●', color: 'var(--live)' },
-  completed: { label: 'shipped', dot: '○', color: 'subtle' },
+  completed: { label: 'done', dot: '○', color: 'subtle' },
   archived: { label: 'archived', dot: '◌', color: 'subtle' },
 };
 

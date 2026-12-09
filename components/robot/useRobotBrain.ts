@@ -4,6 +4,7 @@ import { Priority } from './types';
 import type { EmoteStep, Line, Mood, Pose, Prop, RobotApi, RobotState, SpeakOptions } from './types';
 import { storage } from './storage';
 import { announceQuiet } from './bus';
+import { restingMood } from './expressions';
 
 const FADE_MS = 300;
 const DEFAULT_HOLD_MS = 6000;
@@ -24,6 +25,7 @@ const initialState = (): RobotState => ({
   game: { status: 'off', collected: 0, total: 0 },
   bubble: { text: '', visible: false, priority: Priority.Idle },
   pupil: { x: 0, y: 0 },
+  weather: { valence: 0, energy: 0 },
 });
 
 export interface Brain {
@@ -92,16 +94,20 @@ export function useRobotBrain(): Brain {
       }
     };
 
+    // Where the face goes back to. Follows the inner weather instead of
+    // always snapping to neutral.
+    const rest = (): Mood => restingMood(stateRef.current.weather);
+
     const setMood = (mood: Mood, ms?: number) => {
       emoteGen.current += 1; // a direct mood set cancels any running sequence
       clear(moodTimer);
       commit({ mood });
-      if (ms) moodTimer.current = later(() => commit({ mood: 'neutral' }), ms);
+      if (ms) moodTimer.current = later(() => commit({ mood: rest() }), ms);
     };
 
     const wake = () => {
       if (!stateRef.current.asleep) return;
-      commit({ asleep: false, mood: 'neutral' });
+      commit({ asleep: false, mood: rest() });
     };
 
     const speak = (line: Line, opts: SpeakOptions = {}) => {
@@ -150,7 +156,7 @@ export function useRobotBrain(): Brain {
         moodTimer.current = later(
           () =>
             commit({
-              mood: 'neutral',
+              mood: rest(),
               bubble: { ...stateRef.current.bubble, visible: false },
             }),
           holdMs
@@ -210,6 +216,10 @@ export function useRobotBrain(): Brain {
         nudge: (px: number) => {
           commit({ nudge: px });
           later(() => commit({ nudge: 0 }), NUDGE_MS);
+        },
+        setWeather: (weather) => {
+          const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+          commit({ weather: { valence: clamp(weather.valence), energy: clamp(weather.energy) } });
         },
         getState: () => stateRef.current,
       },

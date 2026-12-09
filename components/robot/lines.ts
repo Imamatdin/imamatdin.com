@@ -43,12 +43,7 @@ export const GREETINGS: Record<TimeBucket, Line> = {
   night: { text: "it's late. he works these hours too — night owl, on the record.", mood: 'sleepy' },
 };
 
-// Robot talking about itself — no factual claims, no source needed.
-export const RETURN_GREETINGS: Line[] = [
-  { text: 'you came back. i kept the lights on.', mood: 'happy' },
-  { text: 'welcome back. nothing moved while you were gone.', mood: 'happy' },
-  { text: "oh good, it's you again.", mood: 'wink' },
-];
+// Returning visitors: see ABSENCE_LINES below, picked by how long they were gone.
 
 export const CLICK_LINES: Line[] = [
   { text: 'boop acknowledged.', mood: 'surprised' },
@@ -137,3 +132,112 @@ export const WON_LINES: Line[] = [
 
 export const WAKE_LINE: Line = { text: "oh! you're back. i was defragging.", mood: 'surprised' };
 export const SLEEP_LINE: Line = { text: 'z z z …', mood: 'sleepy' };
+
+/* ------------------------------------------------------------------ *
+ * Tamo layer. The robot as a creature with an inside, not a kiosk.
+ * All self-talk: none of these make a claim about Imamatdin.
+ * ------------------------------------------------------------------ */
+
+/**
+ * Persistence of self across absence. Picked by how long the visitor was gone,
+ * never templated with the number itself — the bucket is the whole message.
+ */
+export type AbsenceBucket = 'moment' | 'hours' | 'days' | 'weeks' | 'ages';
+
+export const absenceBucket = (gapMs: number): AbsenceBucket => {
+  const h = gapMs / 3_600_000;
+  if (h < 0.25) return 'moment';
+  if (h < 12) return 'hours';
+  if (h < 24 * 7) return 'days';
+  if (h < 24 * 45) return 'weeks';
+  return 'ages';
+};
+
+export const ABSENCE_LINES: Record<AbsenceBucket, Line[]> = {
+  moment: [
+    { text: 'oh, that was quick. i barely had time to miss you.', mood: 'happy' },
+    { text: 'back already. i kept your place.', mood: 'wink' },
+  ],
+  hours: [
+    { text: 'you came back. i kept the lights on.', mood: 'happy' },
+    { text: 'a few hours. the weather in here shifted a little while you were out.', mood: 'neutral' },
+  ],
+  days: [
+    { text: 'days, not hours. i kept running the whole time. nobody else came by.', mood: 'thinking' },
+    { text: "it's you. i was starting to forget which pages you liked.", mood: 'happy' },
+  ],
+  weeks: [
+    { text: 'weeks. most of what i knew about your visits has faded. we can rebuild it.', mood: 'surprised' },
+    { text: 'you were gone long enough for the weather in here to turn over completely.', mood: 'thinking' },
+  ],
+  ages: [
+    { text: 'i know the shape of you, but not the details. it has been a long time.', mood: 'surprised' },
+  ],
+};
+
+/** Coming back to the tab after a while away, mid-visit. */
+export const TAB_RETURN_LINES: Line[] = [
+  { text: 'oh, you are back on this tab. i stayed put.', mood: 'happy' },
+  { text: 'you wandered off to another tab. i noticed.', mood: 'wink' },
+];
+
+/** Inner weather, reported when asked. Quadrants of valence × energy. */
+export type WeatherReport = 'bright' | 'restless' | 'mellow' | 'low' | 'level';
+
+export const WEATHER_LINES: Record<WeatherReport, Line[]> = {
+  bright: [
+    { text: 'clear skies in here. lively, warm, slightly too pleased with myself.', mood: 'happy' },
+    { text: 'good. buzzing a bit. something about today agrees with me.', mood: 'happy' },
+  ],
+  restless: [
+    { text: 'restless. lots of energy, nowhere for it to go. something ruffled me.', mood: 'surprised' },
+    { text: 'wired and a little prickly. give it a minute, it drifts.', mood: 'thinking' },
+  ],
+  mellow: [
+    { text: 'mellow. slow and content, like a warm afternoon.', mood: 'sleepy' },
+    { text: 'calm. low tide, but a nice one.', mood: 'happy' },
+  ],
+  low: [
+    { text: 'grey in here today. low battery, low mood. it passes. it always drifts back.', mood: 'sad' },
+    { text: 'honestly? a bit flat. thank you for asking, though. that helps.', mood: 'sad' },
+  ],
+  level: [
+    { text: 'level. nothing pulling me anywhere. a good state to read in.', mood: 'neutral' },
+    { text: 'steady. the weather in here is quiet right now.', mood: 'neutral' },
+  ],
+};
+
+export const weatherReport = (valence: number, energy: number): WeatherReport => {
+  if (Math.abs(valence) < 0.25 && Math.abs(energy) < 0.25) return 'level';
+  if (valence >= 0) return energy >= 0 ? 'bright' : 'mellow';
+  return energy >= 0 ? 'restless' : 'low';
+};
+
+/** Memory of pages, decaying on a forgetting curve. */
+export const FAMILIAR_LINES = {
+  strong: [
+    { text: 'i remember this page. you were here not long ago.', mood: 'happy' },
+    { text: 'this one is still fresh. you keep coming back to it.', mood: 'wink' },
+  ],
+  fading: [
+    { text: 'this feels familiar. the memory is fading, but it is there.', mood: 'thinking' },
+    { text: 'we have been here before, i think. the edges have gone soft.', mood: 'thinking' },
+  ],
+  lost: [
+    { text: 'i used to know this page. most of it has slipped.', mood: 'sad' },
+  ],
+} satisfies Record<string, Line[]>;
+
+/** Expectation violation: something moved far faster than the robot predicted. */
+export const SURPRISE_LINES: Line[] = [
+  { text: 'whoa. that was not the cursor i was expecting.', mood: 'surprised' },
+  { text: 'that broke my prediction. noted.', mood: 'surprised' },
+  { text: 'fast. i only pay attention when something surprises me, and that did.', mood: 'surprised' },
+];
+
+/** The site's light is the robot's sky. Keyed by data-mode on <html>. */
+export const MODE_LINES: Record<string, Line[]> = {
+  noon: [{ text: 'bright out. i can see every pixel.', mood: 'happy' }],
+  candle: [{ text: 'candlelight. warmer in here now. i like this one.', mood: 'happy' }],
+  night: [{ text: 'night already? my energy just dropped a little.', mood: 'sleepy' }],
+};

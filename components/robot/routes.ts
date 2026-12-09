@@ -89,7 +89,6 @@ export const PROJECT_LINES: Record<string, Line[]> = {
   buildcored: [
     { text: 'a builder community, 1,500+ members, all of it open source and MIT licensed.', mood: 'happy' },
     { text: 'four rules. my favourite is "if it runs, it counts". i barely run and i count.', mood: 'wink' },
-    { text: 'the next cohort is hardware, in person, in Tashkent this August.', mood: 'neutral' },
   ],
 };
 
@@ -157,7 +156,7 @@ export const ROUTES: RouteEntry[] = [
     match: /^\/about\/?$/,
     // src: pages/about.tsx
     lines: [
-      { text: 'five languages, and Korean still in progress. i manage one, and it has semicolons.', mood: 'wink' },
+      { text: 'three native languages, English on top, German and Korean in progress. i manage one, and it has semicolons.', mood: 'wink' },
       { text: 'Nukus holds the second-largest collection of Russian avant-garde art in the world. in a desert.', mood: 'surprised' },
       { text: "Imamatdin means 'pillar of faith'. mine is more of a load-bearing div.", mood: 'wink' },
       { text: "he can't remember faces but never forgets a conversation. i have the opposite problem.", mood: 'thinking' },
@@ -181,12 +180,12 @@ export const ROUTES: RouteEntry[] = [
     lines: [
       { text: 'AI, robotics and mechanical engineering, where they overlap. that is the whole pitch.', mood: 'happy' },
       { text: 'gap year, spent building. that is the opening line and it is accurate.', mood: 'happy' },
-      { text: 'four things on that list, and he is actively building all four. i checked.', mood: 'happy' },
-      { text: 'Nukus, Karakalpakstan. that is where this is being written from.', mood: 'neutral' },
+      { text: 'that list is what he is building now. finished work lives under projects.', mood: 'neutral' },
+      { text: 'from Nukus, written from Tashkent. both are on the page, both are true.', mood: 'neutral' },
       { text: 'Dostoevsky, Tolstoy, Chekhov, and Ibrayim Yusupov. the library is up in the nav.', mood: 'neutral' },
-      { text: 'five languages, Korean still in progress. i manage one and it has semicolons.', mood: 'wink' },
+      { text: 'uzbek, karakalpak, russian, english. German and Korean loading. i manage one and it has semicolons.', mood: 'wink' },
       { text: 'he writes to work out what he thinks. his words, not mine — mine are all curated.', mood: 'wink' },
-      { text: 'he is looking for compute and research funding. the email is in the footer.', mood: 'happy' },
+      { text: 'he is open to internships and freelance builds. the email is in the footer.', mood: 'happy' },
     ],
   },
 ];

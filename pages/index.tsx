@@ -5,8 +5,8 @@ export default function Home() {
   return (
     <VStack align="flex-start" spacing={6} width="100%" fontFamily="mono" fontSize="14px">
       <Text color="text" lineHeight="1.8">
-        Hi, I&apos;m Imamatdin. Building, reading, and figuring things out from Nukus,
-        Karakalpakstan.
+        Hi, I&apos;m Imamatdin. From Nukus, Karakalpakstan, now in Tashkent. Building,
+        reading, and figuring things out.
       </Text>
 
       <Text color="text" lineHeight="1.8">
@@ -22,9 +22,8 @@ export default function Home() {
       <Box>
         <Text fontWeight="bold" mb={2} color="text">What I&apos;m building:</Text>
         <Box as="ul" pl={4} listStyleType="disc">
-          <Text as="li" mb={1} color="subtle" lineHeight="1.8">AI security — autonomous pentesting agents</Text>
-          <Text as="li" mb={1} color="subtle" lineHeight="1.8">Environmental AI — satellite pipelines, foundation models, RL for agriculture</Text>
-          <Text as="li" mb={1} color="subtle" lineHeight="1.8">Datacenter cooling — deep reinforcement learning</Text>
+          <Text as="li" mb={1} color="subtle" lineHeight="1.8">Environmental AI — foundation models on satellite data for the Aral Sea basin</Text>
+          <Text as="li" mb={1} color="subtle" lineHeight="1.8">Automation — workflow and CRM systems for clients, through Flowcored</Text>
           <Text as="li" color="subtle" lineHeight="1.8">Developer tooling — a custom agentic OS</Text>
         </Box>
       </Box>
@@ -36,13 +35,13 @@ export default function Home() {
       </Text>
 
       <Text color="text" lineHeight="1.8">
-        Karakalpak, Russian, Uzbek, English, and Korean in progress. Each one unlocks a
-        different way of thinking.
+        Uzbek, Karakalpak and Russian are native, English is C1, and German and Korean
+        are in progress. Each one unlocks a different way of thinking.
       </Text>
 
       <Text color="text" lineHeight="1.8">
-        I&apos;m looking for compute sponsorship and research funding. If any of this is
-        interesting to you, say hi.
+        I&apos;m open to internships and freelance builds, and GPU compute for the Aral work
+        would go straight into fine-tuning. If any of this is interesting to you, say hi.
       </Text>
 
       <Text color="subtle" lineHeight="1.8">

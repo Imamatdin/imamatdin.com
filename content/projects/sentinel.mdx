@@ -7,8 +7,6 @@ tags: ["ai", "security", "pentesting", "cerebras", "red-team", "blue-team"]
 links:
   - label: "GitHub"
     href: "https://github.com/Imamatdin/sentinel"
-  - label: "Demo"
-    href: "https://sentinel-dev.lovable.app"
 ---
 
 Red team agents (ReconAgent, ExploitAgent, ReportAgent) attack web applications.
@@ -16,7 +14,7 @@ Blue team agents (MonitorAgent, DefenderAgent, ForensicsAgent) defend in real-ti
 The thesis: speed is the difference between caught and breached. Cerebras inference
 at 1000-1700 tok/s means the blue team can actually react before attacks land.
 
-The demo runs two scenarios - Cerebras-powered blue team blocks 70-80% of attacks;
+The hackathon build runs two scenarios - Cerebras-powered blue team blocks 70-80% of attacks;
 simulated slow inference (3-5s delay) catches only 10-20%.
 
 Targets OWASP Juice Shop (100+ documented vulnerabilities). Event bus for real-time
@@ -24,7 +22,5 @@ agent communication. Security Genome for cross-session learning with embeddings.
 Monochrome frontend for live attack/defense visualization.
 
 Built for the Cerebras hackathon. 24-hour coding sprint.
-
-**Status:** Tier 4 in development (FastAPI + WebSocket backend). Shipping this month.
 
 **Stack:** Python 3.11, Cerebras inference, FastAPI, WebSocket, Next.js, Docker

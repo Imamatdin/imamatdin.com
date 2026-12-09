@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import type { CSSProperties } from 'react';
-import { C, expressionFor } from './expressions';
+import { C, expressionFor, paceFor } from './expressions';
 import { Priority } from './types';
 import type { RobotState } from './types';
 import { visibleTrayItems } from './tray';
@@ -40,6 +40,8 @@ export const Robot = forwardRef<HTMLButtonElement, RobotProps>(function Robot(
   // in the corner looking perfectly cheerful about it.
   const ex = expressionFor(asleep ? 'sleepy' : dnd ? 'sad' : state.mood);
   const isDj = state.prop === 'headphones';
+  // Inner weather sets the tempo: drowsy floats slower, lively faster.
+  const pace = paceFor(state.weather);
 
   // On phones the bubble is opt-in: it only appears for something the visitor
   // actually asked for, so idle chatter can never sit on top of the content.
@@ -60,10 +62,10 @@ export const Robot = forwardRef<HTMLButtonElement, RobotProps>(function Robot(
     : isDj
     ? 'robot-bob .47s ease-in-out infinite'
     : asleep
-    ? 'robot-breathe 4.5s ease-in-out infinite'
+    ? `robot-breathe ${(4.5 * pace).toFixed(2)}s ease-in-out infinite`
     : dnd
     ? 'none'
-    : 'robot-float 3.2s ease-in-out infinite';
+    : `robot-float ${(3.2 * pace).toFixed(2)}s ease-in-out infinite`;
 
   // While playing, the loop owns position: React pins the origin to the top
   // left and writes nothing else, so the two never fight over the same
@@ -222,8 +224,8 @@ export const Robot = forwardRef<HTMLButtonElement, RobotProps>(function Robot(
           shapeRendering="crispEdges"
           role="presentation"
         >
-          <Head ex={ex} blink={blink} pupil={state.pupil} asleep={asleep} animate={animate} />
-          <Body ex={ex} asleep={asleep} animate={animate} />
+          <Head ex={ex} blink={blink} pupil={state.pupil} asleep={asleep} animate={animate} pace={pace} />
+          <Body ex={ex} asleep={asleep} animate={animate} pace={pace} />
           <Arms ex={ex} animate={animate} />
           {isDj && <DjKit ex={ex} animate={animate} />}
           {asleep && <Zzz animate={animate} />}
