@@ -23,6 +23,7 @@ export default function Home() {
         <Text fontWeight="bold" mb={2} color="text">What I&apos;m building:</Text>
         <Box as="ul" pl={4} listStyleType="disc">
           <Text as="li" mb={1} color="subtle" lineHeight="1.8">Environmental AI — foundation models on satellite data for the Aral Sea basin</Text>
+          <Text as="li" mb={1} color="subtle" lineHeight="1.8">Datacenter cooling — deep reinforcement learning</Text>
           <Text as="li" mb={1} color="subtle" lineHeight="1.8">Automation — workflow and CRM systems for clients, through Flowcored</Text>
           <Text as="li" color="subtle" lineHeight="1.8">Developer tooling — a custom agentic OS</Text>
         </Box>

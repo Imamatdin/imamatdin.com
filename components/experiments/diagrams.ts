@@ -384,7 +384,7 @@ export const thermoReadout: Scene = ({ t, cols }) => {
     ['', 'pcm', 'peltier'],
     ['weight', '<5 g', '50 g'],
     ['power', '2 W', '125 W'],
-    ['battery', '7.5 h', '18 min'],
+    ['battery', '7.5 h', '7 min'],
   ];
   table.forEach(([a, b, c], i) => {
     const y = plotH + 4 + i;
