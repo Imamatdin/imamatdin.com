@@ -34,15 +34,15 @@ export default function Document() {
         </Script>
       </Head>
       <body>
-        <ColorModeScript initialColorMode="light" />
         {/* Applies the saved mode before first paint (?mode= overrides it for a
             shareable link). Visitors from before the three modes keep night if
             Chakra had them on dark. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var q=new URLSearchParams(location.search).get('mode');var m=q||localStorage.getItem('site-mode');if(m!=='noon'&&m!=='candle'&&m!=='night'){m=localStorage.getItem('chakra-ui-color-mode')==='dark'?'night':'noon'}document.documentElement.setAttribute('data-mode',m)}catch(e){}})()`,
+            __html: `(function(){var valid=function(m){return m==='noon'||m==='candle'||m==='night'};var m;try{var q=new URLSearchParams(location.search).get('mode');var saved=localStorage.getItem('site-mode');m=valid(q)?q:valid(saved)?saved:localStorage.getItem('chakra-ui-color-mode')==='dark'?'night':'noon'}catch(e){m='noon'}document.documentElement.setAttribute('data-mode',m);try{localStorage.setItem('chakra-ui-color-mode',m==='night'?'dark':'light')}catch(e){}})()`,
           }}
         />
+        <ColorModeScript initialColorMode="light" />
         <Main />
         <NextScript />
       </body>

@@ -51,7 +51,7 @@ const KINDS: { id: 'all' | Kind; label: string }[] = [
 
 function Row({ e }: { e: Entry }) {
   return (
-    <Grid templateColumns="72px 1fr" gap={5} py={5} borderBottom="1px solid" borderColor="border">
+    <Grid templateColumns="72px minmax(0, 1fr)" gap={5} py={5} borderBottom="1px solid" borderColor="border">
       <NextLink href={`/library/${e.slug}`} aria-label={e.title}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -61,7 +61,7 @@ function Row({ e }: { e: Entry }) {
           style={{ width: 72, height: 108, objectFit: 'cover', display: 'block', boxShadow: '0 1px 0 var(--border)' }}
         />
       </NextLink>
-      <Box minW={0}>
+      <Box minW={0} overflowWrap="anywhere">
         <Text as="div" fontFamily="mono" fontSize="14px" fontWeight={500} lineHeight="1.4">
           <NextLink href={`/library/${e.slug}`} className="ink-link">
             {e.title}
@@ -115,7 +115,7 @@ export default function Library({ entries }: LibraryProps) {
     <>
       <NextSeo title="Library | Imamatdin" description="What I'm reading, what's next, and what I've read." />
 
-      <Container maxW="650px" py={4}>
+      <Container w="100%" minW={0} maxW="650px" py={4}>
         <Eyebrow mb={3}>index / library</Eyebrow>
         <Text as="div" fontFamily="mono" fontSize="28px" fontWeight={400} letterSpacing="-0.04em" lineHeight="1.1" color="text">
           Library
@@ -155,7 +155,7 @@ export default function Library({ entries }: LibraryProps) {
             Mathematics, physics, computer science and engineering. The books I study from.
           </Text>
         )}
-        <Box mt={5}>
+        <Box mt={5} w="100%" minW={0} maxW="100%">
           <Bookshelf key={collection + (foundations ? '' : kind)} books={shelf} />
         </Box>
 

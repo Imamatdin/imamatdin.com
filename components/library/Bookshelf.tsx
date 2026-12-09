@@ -43,9 +43,12 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
   const hovered = hover && books.find((b) => b.slug === hover.slug);
 
   return (
-    <Box position="relative">
+    <Box position="relative" w="100%" maxW="100%" minW={0}>
       <Box
         ref={rowRef}
+        w="100%"
+        maxW="100%"
+        minW={0}
         display="flex"
         alignItems="flex-end"
         gap="4px"
@@ -54,7 +57,7 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
         pt="34px"
         pb="2px"
         px="2px"
-        sx={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
+        sx={{ contain: 'inline-size', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
         onScroll={() => setHover(null)}
       >
         {books.map((book) => {
@@ -71,7 +74,8 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
                 else setOpen(book.slug);
               }}
               onMouseEnter={(e: React.MouseEvent<HTMLElement>) => {
-                const row = rowRef.current!.getBoundingClientRect();
+                if (!rowRef.current || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+                const row = rowRef.current.getBoundingClientRect();
                 const r = e.currentTarget.getBoundingClientRect();
                 setHover({ slug: book.slug, x: r.left - row.left + SPINE_W / 2, w: row.width });
               }}
@@ -177,6 +181,9 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
           px="7px"
           py="3px"
           whiteSpace="nowrap"
+          maxW="100%"
+          overflow="hidden"
+          textOverflow="ellipsis"
           pointerEvents="none"
           zIndex={2}
         >
