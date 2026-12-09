@@ -153,7 +153,7 @@ export const ThemeToggleButton = () => {
   const closeTimer = useRef<number>();
   const lastPointer = useRef<string>('');
   const pickerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const focusTrigger = () => pickerRef.current?.querySelector<HTMLButtonElement>('#site-mode-trigger')?.focus();
 
   // The command palette asks for a cycle without knowing about the modes.
   useEffect(() => {
@@ -172,7 +172,7 @@ export const ThemeToggleButton = () => {
       if (e.key === 'Escape') {
         window.clearTimeout(closeTimer.current);
         setOpen(false);
-        triggerRef.current?.focus();
+        focusTrigger();
       }
     };
     const onOutside = (e: PointerEvent) => {
@@ -227,7 +227,7 @@ export const ThemeToggleButton = () => {
       <Box
         as="button"
         type="button"
-        ref={triggerRef}
+        id="site-mode-trigger"
         aria-label={`Colour mode: ${mode}. Choose a colour mode.`}
         aria-controls="site-mode-picker"
         aria-expanded={open}
@@ -271,7 +271,7 @@ export const ThemeToggleButton = () => {
                   window.clearTimeout(closeTimer.current);
                   if (!active) setMode(m.id, ...centre(e.currentTarget));
                   setOpen(false);
-                  if (e.detail === 0) triggerRef.current?.focus();
+                  if (e.detail === 0) focusTrigger();
                 }}
                 width={{ base: '66px', sm: '78px' }}
                 textAlign="left"
