@@ -1,6 +1,7 @@
 import { serialize } from "next-mdx-remote/serialize";
 import path from "path";
 import fs from "fs";
+import { cacheLibraryCovers } from "./cache-library-covers.mjs";
 
 async function writing() {
   const metadata = [];
@@ -83,6 +84,7 @@ async function books() {
 async function main() {
   await writing();
   await books();
+  await cacheLibraryCovers().catch((error) => console.warn('Cover caching unavailable:', error.message));
 }
 
 main();

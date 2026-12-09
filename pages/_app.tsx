@@ -8,6 +8,7 @@ import { DefaultSeo } from 'next-seo';
 import { useKonamiCode } from '../hooks/useKonamiCode';
 import '../styles/terminal.css';
 import '../styles/experiments.css';
+import '../styles/library.css';
 
 const config: ThemeConfig = {
   initialColorMode: 'light',
