@@ -34,6 +34,7 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const anchor = useRef<number | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
 
@@ -51,10 +52,45 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
     return () => observer.disconnect();
   }, []);
 
+  // Keep hover labels out of React's render path. Scrolling only hides an
+  // already-visible label; no layout measurements or state updates per frame.
+  const hideTooltip = () => {
+    const tip = tooltipRef.current;
+    if (tip && !tip.hidden) tip.hidden = true;
+  };
+  const positionTooltip = (book: HTMLElement) => {
+    const row = rowRef.current;
+    const tip = tooltipRef.current;
+    if (!row || !tip || tip.hidden) return;
+    const rect = book.getBoundingClientRect();
+    const viewport = row.getBoundingClientRect();
+    const x = rect.left - viewport.left + SPINE_W / 2 - tip.offsetWidth / 2;
+    tip.style.left = Math.max(0, Math.min(viewport.width - tip.offsetWidth, x)) + 'px';
+  };
+  const showTooltip = (event: PointerEvent<HTMLButtonElement>, title: string) => {
+    if (event.pointerType !== 'mouse' || drag.current?.moved ||
+        !window.matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)').matches) return;
+    const tip = tooltipRef.current;
+    if (!tip) return;
+    tip.textContent = title;
+    tip.hidden = false;
+    positionTooltip(event.currentTarget);
+  };
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const hide = () => {
+      const tip = tooltipRef.current;
+      if (tip && !tip.hidden) tip.hidden = true;
+    };
+    row.addEventListener('scroll', hide, { passive: true });
+    return () => row.removeEventListener('scroll', hide);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const closeOutside = (event: globalThis.PointerEvent) => {
-      if (!rowRef.current?.contains(event.target as Node)) setOpen(null);
+      if (!rowRef.current?.closest('.library-shelf')?.contains(event.target as Node)) setOpen(null);
     };
     document.addEventListener('pointerdown', closeOutside, { passive: true });
     return () => document.removeEventListener('pointerdown', closeOutside);
@@ -119,6 +155,7 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
       }
       d.moved = true;
       suppressClick.current = true;
+      hideTooltip();
       event.currentTarget.setPointerCapture(event.pointerId);
       event.currentTarget.classList.add('is-dragging');
     }
@@ -163,7 +200,8 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
             <button key={book.slug} type="button"
               className={`library-book${active ? ' is-open' : ''}`}
               style={style}
-              title={`${book.title} — ${book.author}`}
+              onPointerEnter={(event) => showTooltip(event, book.title)}
+              onPointerLeave={hideTooltip}
               aria-label={`${book.title} by ${book.author}${active ? ', open book page' : ', show cover'}`}
               aria-expanded={!!active}
               onClick={(event) => select(book, event)}
@@ -184,15 +222,9 @@ export function Bookshelf({ books }: { books: ShelfBook[] }) {
         })}
       </div>
       <div className="library-plank" aria-hidden="true" />
-      <div className="library-shelf-controls">
-        <span className="library-shelf-hint">
-          {open ? 'click or tap again to read' : 'swipe or drag to browse'}
-        </span>
-        <div className="library-shelf-arrows">
-          <button type="button" aria-label="Scroll shelf left" onClick={() => nudge(-1)}>←</button>
-          <button type="button" aria-label="Scroll shelf right" onClick={() => nudge(1)}>→</button>
-        </div>
-      </div>
+      <div ref={tooltipRef} className="library-shelf-tooltip" aria-hidden="true" hidden />
+      <button className="library-shelf-arrow left" type="button" aria-label="Scroll shelf left" onClick={() => nudge(-1)}>‹</button>
+      <button className="library-shelf-arrow right" type="button" aria-label="Scroll shelf right" onClick={() => nudge(1)}>›</button>
     </section>
   );
 }

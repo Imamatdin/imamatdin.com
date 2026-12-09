@@ -1,5 +1,6 @@
 /* Native scroll keeps touch momentum off the React render path. */
 .library-shelf {
+  position: relative;
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -14,7 +15,7 @@
   gap: 4px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 18px 2px 3px;
+  padding: 34px 2px 2px;
   contain: inline-size;
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y pinch-zoom;
@@ -41,7 +42,9 @@
 }
 .library-book.is-open {
   width: calc(38px + var(--book-cover-width));
-  transform: translateY(-5px);
+  perspective: 1000px;
+  perspective-origin: 38px 50%;
+  transform: none;
 }
 .library-spine {
   display: block;
@@ -54,6 +57,15 @@
   color: var(--book-ink);
   background-image: linear-gradient(to right,rgba(0,0,0,.28),rgba(255,255,255,.08) 22%,rgba(255,255,255,.12) 48%,rgba(0,0,0,.08) 78%,rgba(0,0,0,.3));
   box-shadow: inset 1px 0 rgba(255,255,255,.1), inset -1px 0 rgba(0,0,0,.28);
+}
+.library-book.is-open .library-spine {
+  transform-origin: right center;
+  transform: rotateY(-60deg);
+  animation: library-spine-turn 280ms cubic-bezier(.2,.7,.2,1);
+}
+@keyframes library-spine-turn {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(-60deg); }
 }
 .library-spine-label {
   position: absolute;
@@ -88,18 +100,19 @@
   background: var(--book-spine);
   transform-origin: left center;
   backface-visibility: hidden;
-  animation: library-cover-reveal 240ms cubic-bezier(.2,.7,.2,1) both;
+  transform: rotateY(30deg);
+  animation: library-cover-reveal 280ms cubic-bezier(.2,.7,.2,1);
 }
 .library-reveal::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to right, rgba(0,0,0,.24), transparent 8px);
+  background: linear-gradient(to right, transparent 2px, rgba(255,255,255,.45) 3px, rgba(255,255,255,.2) 5px, transparent 8px, transparent 10px, rgba(0,0,0,.15) 11px, transparent 14px);
 }
 @keyframes library-cover-reveal {
-  from { transform: perspective(800px) rotateY(78deg); }
-  to { transform: perspective(800px) rotateY(0deg); }
+  from { transform: rotateY(89deg); }
+  to { transform: rotateY(30deg); }
 }
 .library-cover {
   display: block;
@@ -125,21 +138,46 @@
   overflow-wrap: anywhere;
 }
 .library-cover-fallback small { font-size: .8em; }
-.library-plank { height: 8px; border-top: 3px solid var(--text); border-bottom: 1px solid var(--border); }
-.library-shelf-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  color: var(--subtle);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  min-height: 40px;
+.library-plank { height: 9px; border-top: 3px solid var(--text); border-bottom: 1px solid var(--border); }
+.library-shelf-tooltip {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  max-width: 100%;
+  background: var(--text);
+  color: var(--bg);
+  font: 11px/1.6 var(--font-mono);
+  padding: 3px 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 2;
 }
-.library-shelf-arrows { display: flex; flex-shrink: 0; }
-.library-shelf-arrows button { width: 40px; height: 40px; font-size: 18px; color: var(--subtle); cursor: pointer; }
-.library-shelf-arrows button:hover { color: var(--text); }
-.library-book:focus-visible, .library-shelf-arrows button:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px !important; }
+.library-shelf-tooltip[hidden] { display: none; }
+.library-shelf-arrow {
+  position: absolute;
+  top: 34px;
+  height: 222px;
+  width: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--subtle);
+  font: 16px var(--font-mono);
+}
+.library-shelf-arrow:hover { color: var(--text); }
+.library-shelf-arrow.left { left: -30px; }
+.library-shelf-arrow.right { right: -30px; }
+@media (max-width: 767px) {
+  .library-shelf-arrow { top: 0; height: 32px; width: 32px; }
+  .library-shelf-arrow.left { left: auto; right: 38px; }
+  .library-shelf-arrow.right { right: 0; }
+}
+.library-book:focus-visible, .library-shelf-arrow:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px !important; }
 @media (hover: hover) and (pointer: fine) {
   .library-shelf-scroll { cursor: grab; }
   .library-book:not(.is-open):hover { transform: translateY(-5px); }
@@ -148,7 +186,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .library-book { transition: none; }
-  .library-reveal { animation: none; }
+  .library-reveal, .library-book.is-open .library-spine { animation: none; }
 }
 
 /* Prose's global link rule must not override the collection navigation. */
