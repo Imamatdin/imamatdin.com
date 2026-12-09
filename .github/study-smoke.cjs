@@ -15,11 +15,12 @@ await study.waitFor({state:'visible'});
 await page.waitForTimeout(350);
 const result=await study.evaluate(node=>{
   const container=node.parentElement, rect=node.getBoundingClientRect(), parent=container.getBoundingClientRect();
-  return {width:rect.width,parentWidth:parent.width,inside:rect.left>=parent.left-2&&rect.right<=parent.right+2,overflow:node.scrollWidth>node.clientWidth+3,docOverflow:document.documentElement.scrollWidth>innerWidth+3,visibleTitles:[...document.querySelectorAll('h1')].filter(e=>e.getClientRects().length).length,mode:document.documentElement.dataset.mode,error:!!node.querySelector('[role=status]')};
+  return {width:rect.width,parentWidth:parent.width,inside:rect.left>=parent.left-2&&rect.right<=parent.right+2,overflow:node.scrollWidth>node.clientWidth+3,docOverflow:document.documentElement.scrollWidth>innerWidth+3,visibleTitles:[...document.querySelectorAll('h1')].filter(e=>e.getClientRects().length).length,mode:document.documentElement.dataset.mode,error:!!node.querySelector('p[role=status]')};
 });
 console.log(slug,width,mode,JSON.stringify(result),JSON.stringify(errors));
 assert(result.inside&&!result.overflow&&!result.docOverflow,'Layout overflow '+slug+' '+width);
 assert.equal(result.visibleTitles,1);
+assert.equal(result.mode,mode);
 assert.equal(result.error,false);
 assert.equal(errors.length,0);
 if(width===390){

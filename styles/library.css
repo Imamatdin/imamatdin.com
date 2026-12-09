@@ -1,0 +1,280 @@
+/* Native scroll keeps touch momentum off the React render path. */
+.library-shelf {
+  /* Identical physical dimensions for every volume in both collections. */
+  --shelf-height: 216px;
+  --shelf-cover: 144px;
+  --shelf-depth: 38px;
+  --shelf-turn: 380ms cubic-bezier(.22,.75,.2,1);
+  --shelf-top: #e6e3dd;
+  --shelf-edge: #c8c4bc;
+  --shelf-under: #aaa69e;
+  --shelf-shadow: rgba(30,26,19,.28);
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-mode='candle'] .library-shelf {
+  --shelf-top: #e9dfc8;
+  --shelf-edge: #cfc0a5;
+  --shelf-under: #ae9d82;
+  --shelf-shadow: rgba(53,39,20,.28);
+}
+html[data-mode='night'] .library-shelf,
+html:not([data-mode])[data-theme='dark'] .library-shelf {
+  --shelf-top: #34322d;
+  --shelf-edge: #272620;
+  --shelf-under: #171612;
+  --shelf-shadow: rgba(0,0,0,.65);
+}
+.library-shelf-scroll {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 34px 8px 7px;
+  background: linear-gradient(to top, var(--shelf-top) 0 14px, transparent 14px);
+  contain: inline-size;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  scrollbar-width: none;
+  overflow-anchor: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.library-shelf-scroll::-webkit-scrollbar { display: none; }
+.library-book {
+  appearance: none;
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: var(--shelf-depth);
+  height: var(--shelf-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transition: width var(--shelf-turn), transform 160ms ease-out;
+  cursor: pointer;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+/* Width transitions happen only on selection, never while browsing by swipe. */
+.library-book.is-open {
+  width: calc(var(--shelf-depth) + var(--shelf-cover));
+}
+.library-book::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -4px;
+  height: 9px;
+  background: radial-gradient(ellipse at center, var(--shelf-shadow), transparent 72%);
+  pointer-events: none;
+}
+.library-object {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: clip;
+}
+.library-book.has-cover .library-object {
+  perspective: 1000px;
+  perspective-origin: var(--shelf-depth) 50%;
+}
+.library-spine {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--shelf-depth);
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--book-spine);
+  color: var(--book-ink);
+  /* Raised binding edges, a subdued flat cloth panel and a short headcap.
+     All ornament remains inside the existing 38px spine. */
+  background-image:
+    linear-gradient(to right,
+      rgba(0,0,0,.38) 0 1px,
+      rgba(255,255,255,.42) 1px 2px,
+      rgba(255,255,255,.13) 2px 3px,
+      rgba(0,0,0,.24) 3px 4px,
+      transparent 4px calc(100% - 4px),
+      rgba(0,0,0,.30) calc(100% - 4px) calc(100% - 3px),
+      rgba(255,255,255,.30) calc(100% - 3px) calc(100% - 2px),
+      rgba(0,0,0,.38) calc(100% - 2px) 100%),
+    linear-gradient(to bottom, rgba(255,255,255,.16) 0 15px, transparent 15px calc(100% - 5px), rgba(0,0,0,.12) calc(100% - 5px) 100%),
+    linear-gradient(to right, rgba(0,0,0,.07), rgba(255,255,255,.045) 38%, rgba(0,0,0,.10));
+  box-shadow: inset 0 1px rgba(255,255,255,.30), inset 0 -1px rgba(0,0,0,.32);
+  transform-origin: right center;
+  transition: transform var(--shelf-turn);
+}
+.library-book.is-open .library-spine {
+  transform: rotateY(-60deg);
+}
+.library-spine::before,
+.library-spine::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: currentColor;
+  opacity: .32;
+  pointer-events: none;
+}
+.library-spine::before { top: 22px; }
+.library-spine::after { bottom: 23px; }
+.library-spine-number {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 7px;
+  text-align: center;
+  font: 500 8px/1 var(--font-mono);
+  letter-spacing: .04em;
+  opacity: .76;
+}
+.library-spine-label {
+  position: absolute;
+  top: 30px;
+  bottom: 30px;
+  left: 5px;
+  right: 5px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.library-spine-title {
+  display: block;
+  max-height: 100%;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.library-reveal {
+  position: absolute;
+  left: var(--shelf-depth);
+  top: 0;
+  width: var(--shelf-cover);
+  height: 100%;
+  overflow: hidden;
+  background: var(--book-spine);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  visibility: hidden;
+  transform: rotateY(89deg);
+  transition: transform var(--shelf-turn), visibility 0s linear 380ms;
+}
+.library-book.is-open .library-reveal {
+  visibility: visible;
+  transform: rotateY(30deg);
+  transition-delay: 0s, 0s;
+}
+.library-reveal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent 2px, rgba(255,255,255,.45) 3px, rgba(255,255,255,.2) 5px, transparent 8px, rgba(0,0,0,.15) 11px, transparent 14px);
+  box-shadow: inset -1px -1px rgba(0,0,0,.18);
+}
+.library-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--book-spine, var(--highlight));
+}
+.library-cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.library-cover-fallback {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: .6em;
+  text-align: center;
+  background: var(--book-spine, var(--highlight));
+  color: var(--book-ink, var(--text));
+  font-size: clamp(8px, 2.6vw, 12px);
+  overflow-wrap: anywhere;
+}
+.library-cover-fallback small { font-size: .8em; }
+.library-plank {
+  height: 11px;
+  background: linear-gradient(to bottom, var(--shelf-top), var(--shelf-edge) 24%, var(--shelf-edge) 83%, var(--shelf-under));
+  border-top: 1px solid var(--shelf-under);
+  box-shadow: 0 5px 8px -5px var(--shelf-shadow);
+}
+.library-shelf-tooltip {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  max-width: 100%;
+  background: var(--text);
+  color: var(--bg);
+  font: 11px/1.6 var(--font-mono);
+  padding: 3px 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 2;
+}
+.library-shelf-tooltip[hidden] { display: none; }
+.library-shelf-arrow {
+  position: absolute;
+  top: 34px;
+  height: var(--shelf-height);
+  width: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--subtle);
+  font: 16px var(--font-mono);
+}
+.library-shelf-arrow:hover { color: var(--text); }
+.library-shelf-arrow.left { left: -30px; }
+.library-shelf-arrow.right { right: -30px; }
+@media (max-width: 767px) {
+  .library-shelf-arrow { top: 0; height: 32px; width: 32px; }
+  .library-shelf-arrow.left { left: auto; right: 38px; }
+  .library-shelf-arrow.right { right: 0; }
+}
+.library-book:focus-visible, .library-shelf-arrow:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px !important; }
+@media (hover: hover) and (pointer: fine) {
+  .library-shelf-scroll { cursor: grab; }
+  .library-book:not(.is-open):hover { transform: translateY(-5px); }
+  .library-shelf-scroll.is-dragging, .library-shelf-scroll.is-dragging .library-book { cursor: grabbing; }
+  .library-shelf-scroll.is-dragging .library-book:not(.is-open) { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-book, .library-spine, .library-reveal { transition: none; }
+  .library-reveal { visibility: hidden; }
+  .library-book.is-open .library-reveal { visibility: visible; }
+}
+
+/* Prose's global link rule must not override the collection navigation. */
+a.library-collection-link {
+  color: var(--subtle) !important;
+  text-decoration: none !important;
+}
+a.library-collection-link[aria-current='page'],
+a.library-collection-link:hover { color: var(--text) !important; }
