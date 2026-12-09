@@ -67,38 +67,39 @@
     "ink": "#FFFCF0"
   },
   "manson-subtle-art": {
-    "local": "manson-subtle-art.edition.jpg",
-    "remote": "https://covers.openlibrary.org/b/isbn/9780062457714-L.jpg",
-    "source": "https://openlibrary.org/books/OL61010807M/The_Subtle_Art_of_Not_Giving_a_F%2Ack",
+    "local": "manson-subtle-art.front.jpg",
+    "source": "https://markmanson.net/books/subtle-art",
     "spine": "#E46A27",
     "ink": "#17130F"
   },
   "dweck-mindset": {
-    "local": "dweck-mindset.edition.jpg",
-    "remote": "https://images.penguinrandomhouse.com/cover/9780345472328",
+    "local": "dweck-mindset.front.jpg",
     "source": "https://www.penguinrandomhouse.com/books/44330/mindset-by-carol-s-dweck-phd/",
     "spine": "#F3F1E8",
     "ink": "#133D59"
   },
   "obama-a-promised-land": {
-    "local": "obama-a-promised-land.edition.jpg",
-    "remote": "https://images.penguinrandomhouse.com/cover/9781524763169",
+    "local": "obama-a-promised-land.front.jpg",
     "source": "https://www.penguinrandomhouse.com/books/562882/a-promised-land-by-barack-obama/9781524763169/",
     "spine": "#374E63",
     "ink": "#FFFCF0"
   },
   "gogol-taras-bulba": {
-    "local": "gogol-taras-bulba.edition.jpg",
-    "remote": "https://images.penguinrandomhouse.com/cover/9780812971194",
+    "local": "gogol-taras-bulba.front.jpg",
     "source": "https://www.penguinrandomhouse.com/books/61118/taras-bulba-by-nikolai-gogol/",
     "spine": "#6C4536",
     "ink": "#FFFCF0"
   },
   "mcconaughey-greenlights": {
-    "local": "mcconaughey-greenlights.edition.jpg",
-    "remote": "https://images.penguinrandomhouse.com/cover/9780593139134",
-    "source": "https://www.penguinrandomhouse.com/books/635407/greenlights-by-matthew-mcconaughey/9780593139134/",
+    "local": "mcconaughey-greenlights.front.jpg",
+    "source": "https://www.penguinrandomhouse.com/books/635407/greenlights-by-matthew-mcconaughey/9780593139141/",
     "spine": "#252923",
     "ink": "#E8EDE4"
+  },
+  "the-art-of-doing-science-and-engineering": {
+    "local": "the-art-of-doing-science-and-engineering.front.jpg",
+    "source": "https://press.stripe.com/the-art-of-doing-science-and-engineering",
+    "spine": "#394332",
+    "ink": "#FFFCF0"
   }
 }
