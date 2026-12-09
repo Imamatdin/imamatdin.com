@@ -1,0 +1,290 @@
+/* All presentation chrome belongs to the host site. The original renderer
+   palettes are retained only on the instrument surfaces. Layout responds to
+   the actual content column, not the browser width. */
+.frame {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font: 14px/1.7 var(--font-mono, monospace);
+  color: var(--text);
+}
+.frame :global([data-project-study]) {
+  width: 100%; max-width: 100%; min-width: 0; margin: 0;
+  overflow: visible; isolation: auto; background: transparent;
+  color: var(--text); color-scheme: inherit;
+  font: inherit; --mono: var(--font-mono, monospace);
+  --serif: var(--font-mono, monospace); --display: var(--font-mono, monospace);
+  --sans: var(--font-mono, monospace);
+}
+.frame :global([data-project-study] .wrap),
+.frame :global([data-project-study] .atlas-toolbar),
+.frame :global([data-project-study] .atlas) { width: 100%; max-width: 100%; margin-inline: 0; }
+.frame :global([data-project-study] h2),
+.frame :global([data-project-study] h3),
+.frame :global([data-project-study] .headline),
+.frame :global([data-project-study] .serif) {
+  color: inherit; font-family: inherit; letter-spacing: normal; font-weight: 600;
+  font-size: 16px; line-height: 1.45; max-width: none; margin: 0 0 12px;
+}
+.frame :global([data-project-study] h3) { font-size: 14px; }
+.frame :global([data-project-study] p) { font-family: inherit; font-size: 14px; line-height: 1.7; max-width: none; overflow-wrap: anywhere; }
+.frame :global([data-project-study] a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.frame :global([data-project-study] button),
+.frame :global([data-project-study] input) { font-family: inherit; }
+.frame :global([data-project-study] button:focus-visible),
+.frame :global([data-project-study] a:focus-visible),
+.frame :global([data-project-study] input:focus-visible),
+.frame :global([data-project-study] canvas:focus-visible) { outline: 2px solid var(--accent) !important; outline-offset: 2px !important; }
+.frame :global([data-project-study] canvas),
+.frame :global([data-project-study] img),
+.frame :global([data-project-study] svg) { max-width: 100%; }
+.frame :global([data-project-study] .mono),
+.frame :global([data-project-study] .label),
+.frame :global([data-project-study] .eyebrow) { font-family: inherit; letter-spacing: .025em; font-size: 10px; }
+.frame :global([data-project-study] .hero),
+.frame :global([data-project-study] .chapter),
+.frame :global([data-project-study] .plant-section),
+.frame :global([data-project-study] .results),
+.frame :global([data-project-study] .ablation),
+.frame :global([data-project-study] .methods),
+.frame :global([data-project-study] .story),
+.frame :global([data-project-study] .footer) { background: transparent; color: var(--text); }
+.frame :global([data-project-study] .hero::before) { display: none; }
+.frame :global([data-project-study] .hero) { min-height: 0; overflow: visible; display: block; }
+.frame :global([data-project-study] .mast),
+.frame :global([data-project-study] .hero-title > div:first-child),
+.frame :global([data-project-study] .hero-head > div:first-child),
+.frame :global([data-project-study] .title-row > div:first-child),
+.frame :global([data-project-study] .detail-head > div:first-child) { display: none; }
+.frame :global([data-project-study] .hero-title),
+.frame :global([data-project-study] .hero-head),
+.frame :global([data-project-study] .title-row),
+.frame :global([data-project-study] .detail-head) { display: block; padding: 0; margin: 0 0 18px; }
+.frame :global([data-project-study] .hero-title p),
+.frame :global([data-project-study] .hero-head .lead),
+.frame :global([data-project-study] .title-row .intro),
+.frame :global([data-project-study] .detail-head .subtitle) { font-size: 14px; line-height: 1.7; color: var(--text); max-width: none; margin: 0; padding: 0; }
+.frame :global([data-project-study] .hero-links),
+.frame :global([data-project-study] .article-links),
+.frame :global([data-project-study] .footer-links),
+.frame :global([data-project-study] .refs) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 12px 0; }
+.frame :global([data-project-study] .chapter),
+.frame :global([data-project-study] .plant-section),
+.frame :global([data-project-study] .results),
+.frame :global([data-project-study] .ablation),
+.frame :global([data-project-study] .methods) { padding: 26px 0; border-bottom: 1px solid var(--border); }
+.frame :global([data-project-study] .chapter-head),
+.frame :global([data-project-study] .section-head) { border-color: var(--border); color: var(--subtle); padding-top: 0; margin: 0 0 16px; gap: 8px; }
+.frame :global([data-project-study] .footer) { padding: 20px 0 0; }
+.frame :global([data-project-study] .footer h2) { margin: 12px 0; font-size: 16px; }
+.frame :global([data-project-study] .footer .wrap) { flex-wrap: wrap; }
+.frame :global([data-project-study] .footer small) { color: var(--subtle); font-size: 11px; }
+.frame :global([data-project-study] .footer-top),
+.frame :global([data-project-study] .footer-links) { border-color: var(--border); }
+/* SENTINEL: the sculpture remains a dark instrument, not a dark page. */
+.frame :global([data-project-study="Sentinel"]) { --c: var(--bg); --b: var(--text); --g: var(--ok); --l: var(--border); --sub: var(--subtle); }
+.frame :global([data-project-study="Sentinel"] .paper),
+.frame :global([data-project-study="Sentinel"] .arch),
+.frame :global([data-project-study="Sentinel"] .lab),
+.frame :global([data-project-study="Sentinel"] .modern) { --l: var(--border); --sub: var(--subtle); color: var(--text); background: transparent; }
+.frame :global([data-project-study="Sentinel"] .hero-links a) { border-color: var(--border); }
+.frame :global([data-project-study="Sentinel"] .specimen) {
+  --c: #101416; --b: #e8e4d8; --g: #6f8375; --sub: #b7beb5; --l: #7c847c;
+  color: var(--b); background: radial-gradient(ellipse at 55% 58%,#303b35,#101416 76%);
+  width: 100%; height: clamp(220px, 66cqi, 320px); margin: 0; overflow: hidden;
+  border: 1px solid var(--border);
+}
+.frame :global([data-project-study="Sentinel"] .plate-note) { left: 10px; top: 10px; }
+.frame :global([data-project-study="Sentinel"] .plate-note b) { font-size: 11px; }
+.frame :global([data-project-study="Sentinel"] .plate-right) { right: 10px; bottom: 48px; }
+.frame :global([data-project-study="Sentinel"] .plate-right strong) { font-size: 24px; }
+.frame :global([data-project-study="Sentinel"] .scene-legend) { left: 10px; bottom: 9px; flex-wrap: wrap; max-width: calc(100% - 110px); }
+.frame :global([data-project-study="Sentinel"] .view-switch) { top: auto; bottom: 8px; right: 10px; height: auto; padding: 7px 9px; }
+.frame :global([data-project-study="Sentinel"] .toolbar) { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0; align-items: center; }
+.frame :global([data-project-study="Sentinel"] .scrub) { flex: 1 1 150px; order: 3; }
+.frame :global([data-project-study="Sentinel"] .mode-group),
+.frame :global([data-project-study="Sentinel"] .play-group) { flex-wrap: wrap; }
+.frame :global([data-project-study="Sentinel"] .play-group) { margin-left: auto; }
+.frame :global([data-project-study="Sentinel"] input[type=range]) { accent-color: var(--accent); }
+.frame :global([data-project-study="Sentinel"] .under) { padding: 8px 0; flex-wrap: wrap; }
+.frame :global([data-project-study="Sentinel"] .lead),
+.frame :global([data-project-study="Sentinel"] .essay-layout),
+.frame :global([data-project-study="Sentinel"] .bench),
+.frame :global([data-project-study="Sentinel"] .arch-readout) { grid-template-columns: minmax(0,1fr); gap: 16px; }
+.frame :global([data-project-study="Sentinel"] .essay-aside h2),
+.frame :global([data-project-study="Sentinel"] .lead h2),
+.frame :global([data-project-study="Sentinel"] #experiment .lead h2) { max-width: none; font-size: 16px; }
+.frame :global([data-project-study="Sentinel"] .essay-body) { font-size: 14px; line-height: 1.7; }
+.frame :global([data-project-study="Sentinel"] .case-row),
+.frame :global([data-project-study="Sentinel"] .stats) { gap: 12px; }
+.frame :global([data-project-study="Sentinel"] .case-link:hover),
+.frame :global([data-project-study="Sentinel"] .case-link.active) { color: var(--accent); }
+.frame :global([data-project-study="Sentinel"] .token.novel) { color: var(--bg); background: var(--ok); }
+.frame :global([data-project-study="Sentinel"] .token.novel::before) { color: var(--bg); }
+.frame :global([data-project-study="Sentinel"] .matrix) { gap: 1px; }
+.frame :global([data-project-study="Sentinel"] .matrix button) { background: var(--highlight); border-color: var(--border); }
+.frame :global([data-project-study="Sentinel"] .matrix button.novel) { background: var(--ok); }
+.frame :global([data-project-study="Sentinel"] .matrix button.selected) { background: var(--accent); border-color: var(--text); }
+.frame :global([data-project-study="Sentinel"] .architecture) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.frame :global([data-project-study="Sentinel"] .bus) { grid-column: 1 / -1; grid-row: 2; min-height: 150px; padding: 12px; background: var(--highlight); color: var(--text); border: 1px solid var(--border); }
+.frame :global([data-project-study="Sentinel"] .bus::before),
+.frame :global([data-project-study="Sentinel"] .bus::after) { display: none; }
+.frame :global([data-project-study="Sentinel"] .agent.active) { background: var(--highlight); color: var(--text); }
+.frame :global([data-project-study="Sentinel"] .agent.active small) { color: var(--subtle); }
+.frame :global([data-project-study="Sentinel"] .agent strong) { font-size: 13px; overflow-wrap: anywhere; }
+.frame :global([data-project-study="Sentinel"] .agent small) { overflow-wrap: anywhere; }
+.frame :global([data-project-study="Sentinel"] .agent:before),
+.frame :global([data-project-study="Sentinel"] .agent.active:before),
+.frame :global([data-project-study="Sentinel"] .essay-body sup) { color: var(--accent); }
+.frame :global([data-project-study="Sentinel"] .outcome strong),
+.frame :global([data-project-study="Sentinel"] .stat strong) { font-size: 25px; font-weight: 500; letter-spacing: -.04em; }
+.frame :global([data-project-study="Sentinel"] .stats) { margin-top: 18px; }
+.frame :global([data-project-study="Sentinel"] .stat p) { font-size: 12px; }
+.frame :global([data-project-study="Sentinel"] .genome),
+.frame :global([data-project-study="Sentinel"] .archive) { flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+/* Cooling: the climate relief and equipment diagram retain their palettes. */
+.frame :global([data-project-study="Cooling"]) { --paper: var(--bg); --ink: var(--text); --line: var(--border); --muted: var(--subtle); --orange: var(--live); }
+.frame :global([data-project-study="Cooling"] .atlas) { display: block; border: 1px solid var(--border); background: transparent; margin: 0; }
+.frame :global([data-project-study="Cooling"] .atlas-toolbar) { padding: 6px 8px; flex-wrap: wrap; justify-content: space-between; gap: 5px; }
+.frame :global([data-project-study="Cooling"] .city-tabs),
+.frame :global([data-project-study="Cooling"] .view-tabs),
+.frame :global([data-project-study="Cooling"] .plant-choices) { flex-wrap: wrap; gap: 2px; }
+.frame :global([data-project-study="Cooling"] .city-tabs button),
+.frame :global([data-project-study="Cooling"] .view-tabs button) { color: var(--subtle); padding: 8px 6px; font-size: 10px; }
+.frame :global([data-project-study="Cooling"] .city-tabs button[aria-pressed=true]),
+.frame :global([data-project-study="Cooling"] .view-tabs button[aria-pressed=true]),
+.frame :global([data-project-study="Cooling"] .city-tabs button:hover),
+.frame :global([data-project-study="Cooling"] .view-tabs button:hover) { color: var(--text); border-bottom-color: var(--accent); }
+.frame :global([data-project-study="Cooling"] .scene) { background: radial-gradient(ellipse at 67% 36%,#314567,#111f37 76%); height: clamp(220px,52cqi,310px); min-height: 0; }
+.frame :global([data-project-study="Cooling"] .scene-label) { left: 10px; top: 10px; }
+.frame :global([data-project-study="Cooling"] .scene-readout) { right: 10px; top: auto; bottom: 10px; }
+.frame :global([data-project-study="Cooling"] .scene-readout .big) { font-size: 25px; }
+.frame :global([data-project-study="Cooling"] .atlas-bottom) { padding: 10px; flex-wrap: wrap; gap: 8px; }
+.frame :global([data-project-study="Cooling"] .atlas-bottom p),
+.frame :global([data-project-study="Cooling"] .ticks),
+.frame :global([data-project-study="Cooling"] .hero-foot),
+.frame :global([data-project-study="Cooling"] .source-note),
+.frame :global([data-project-study="Cooling"] .chart-note),
+.frame :global([data-project-study="Cooling"] .scale),
+.frame :global([data-project-study="Cooling"] .number .label),
+.frame :global([data-project-study="Cooling"] .number p),
+.frame :global([data-project-study="Cooling"] .ablation .section-head) { color: var(--subtle); font-size: 11px; max-width: none; }
+.frame :global([data-project-study="Cooling"] .hero-foot a),
+.frame :global([data-project-study="Cooling"] .headline em) { color: var(--accent); }
+.frame :global([data-project-study="Cooling"] .intro-grid),
+.frame :global([data-project-study="Cooling"] .results-top),
+.frame :global([data-project-study="Cooling"] .methods-grid),
+.frame :global([data-project-study="Cooling"] .plant-info) { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+.frame :global([data-project-study="Cooling"] .intro-grid p),
+.frame :global([data-project-study="Cooling"] .section-copy),
+.frame :global([data-project-study="Cooling"] .plant-info p),
+.frame :global([data-project-study="Cooling"] .ablation p),
+.frame :global([data-project-study="Cooling"] .method-list li),
+.frame :global([data-project-study="Cooling"] .ablation .headline) { color: var(--text); font-size: 14px; margin-top: 0; }
+.frame :global([data-project-study="Cooling"] .ablation .headline) { font-size: 16px; }
+.frame :global([data-project-study="Cooling"] .plant-stage) { border: 1px solid var(--border); margin: 10px 0; }
+.frame :global([data-project-study="Cooling"] #plant) { height: clamp(230px,58cqi,340px); }
+.frame :global([data-project-study="Cooling"] .plant-controls),
+.frame :global([data-project-study="Cooling"] .results-toolbar) { flex-wrap: wrap; gap: 8px; padding-block: 10px; }
+.frame :global([data-project-study="Cooling"] .numbers) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.frame :global([data-project-study="Cooling"] .number) { padding: 12px 6px; }
+.frame :global([data-project-study="Cooling"] .number .num) { font-size: clamp(18px,5cqi,30px); letter-spacing: -.05em; }
+.frame :global([data-project-study="Cooling"] .bar-row),
+.frame :global([data-project-study="Cooling"] .ablation-row) { grid-template-columns: minmax(65px,1fr) minmax(45px,1.7fr) minmax(85px,auto); gap: 7px; min-height: 44px; }
+.frame :global([data-project-study="Cooling"] .scale) { padding-inline: 0; }
+.frame :global([data-project-study="Cooling"] .bar-val) { white-space: normal; overflow-wrap: anywhere; text-align: right; }
+.frame :global([data-project-study="Cooling"] .bar-track) { background: repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),var(--border) calc(25% - 1px),var(--border) 25%); }
+.frame :global([data-project-study="Cooling"] .err),
+.frame :global([data-project-study="Cooling"] .err::before),
+.frame :global([data-project-study="Cooling"] .err::after) { background: var(--text); }
+.frame :global([data-project-study="Cooling"] .delta-bar) { background: var(--accent); }
+.frame :global([data-project-study="Cooling"] .delta-bar.negative) { background: var(--live); }
+.frame :global([data-project-study="Cooling"] .ablation-row .serif) { font-size: 12px; }
+.frame :global([data-project-study="Cooling"] .ablation-row .delta-num) { font-size: 12px; }
+/* ThermoTouch: thermal imagery sits inside a self-contained dark figure. */
+.frame :global([data-project-study="ThermoTouch"]) { --paper: var(--bg); --ink: var(--text); --muted: var(--subtle); --line: var(--border); }
+.frame :global([data-project-study="ThermoTouch"] .instrument) { color: #e9e3d5; border: 1px solid var(--border); }
+.frame :global([data-project-study="ThermoTouch"] .instrument-head),
+.frame :global([data-project-study="ThermoTouch"] .instrument-foot) { display: flex; flex-wrap: wrap; padding: 10px; gap: 8px; }
+.frame :global([data-project-study="ThermoTouch"] .mode),
+.frame :global([data-project-study="ThermoTouch"] .actions) { display: flex; flex-wrap: wrap; }
+.frame :global([data-project-study="ThermoTouch"] .mode button),
+.frame :global([data-project-study="ThermoTouch"] .actions button) { font-size: 10px; padding: 8px 10px; }
+.frame :global([data-project-study="ThermoTouch"] .instrument-body) { display: block; min-height: 0; }
+.frame :global([data-project-study="ThermoTouch"] .field) { padding: 0; }
+.frame :global([data-project-study="ThermoTouch"] .field canvas) { width: 100%; height: auto; max-height: 315px; aspect-ratio: 1.4; }
+.frame :global([data-project-study="ThermoTouch"] .inspector) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0; padding: 8px 12px; border-left: 0; border-top: 1px solid #ffffff24; }
+.frame :global([data-project-study="ThermoTouch"] .readout) { min-width: 0; padding: 8px 0; }
+.frame :global([data-project-study="ThermoTouch"] .readout:nth-child(2)) { padding-left: 12px; }
+.frame :global([data-project-study="ThermoTouch"] .readout:nth-child(3)) { grid-column: 1 / -1; border-top: 1px solid #ffffff24; }
+.frame :global([data-project-study="ThermoTouch"] .inspector .number) { font-size: 24px; }
+.frame :global([data-project-study="ThermoTouch"] .inspector .number small) { font-size: 15px; }
+.frame :global([data-project-study="ThermoTouch"] .chapter-grid),
+.frame :global([data-project-study="ThermoTouch"] .notes) { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+.frame :global([data-project-study="ThermoTouch"] .trace) { margin-top: 12px; }
+.frame :global([data-project-study="ThermoTouch"] .specs) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.frame :global([data-project-study="ThermoTouch"] .spec) { padding: 10px; }
+.frame :global([data-project-study="ThermoTouch"] .spec strong) { font-size: 24px; }
+.frame :global([data-project-study="ThermoTouch"] .spec .mono) { overflow-wrap: anywhere; }
+.frame :global([data-project-study="ThermoTouch"] .caption-row) { flex-wrap: wrap; }
+/* Zeroth Law: recorded replay and perception on the native reading surface. */
+.frame :global([data-project-study="ZerothLaw"]) { --paper: var(--bg); --ink: var(--text); --sub: var(--subtle); --line: var(--border); --p: 0px; }
+.frame :global([data-project-study="ZerothLaw"] .detail-scene) { height: clamp(220px,64cqi,340px); border: 1px solid var(--border); }
+.frame :global([data-project-study="ZerothLaw"] .split-label.left) { left: 10px; }
+.frame :global([data-project-study="ZerothLaw"] .split-label.right) { right: 10px; }
+.frame :global([data-project-study="ZerothLaw"] .detail-controls) { display: flex; flex-direction: column; align-items: stretch; gap: 6px; color: var(--text); margin: 0; }
+.frame :global([data-project-study="ZerothLaw"] .controls) { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.frame :global([data-project-study="ZerothLaw"] .controls button[aria-pressed=true]) { color: var(--accent); }
+.frame :global([data-project-study="ZerothLaw"] .figure-caption),
+.frame :global([data-project-study="ZerothLaw"] .track-info),
+.frame :global([data-project-study="ZerothLaw"] .replay-scale),
+.frame :global([data-project-study="ZerothLaw"] .pipe-row .mono),
+.frame :global([data-project-study="ZerothLaw"] .numbers small),
+.frame :global([data-project-study="ZerothLaw"] .source-line),
+.frame :global([data-project-study="ZerothLaw"] .statement .eyebrow),
+.frame :global([data-project-study="ZerothLaw"] .section > .eyebrow) { color: var(--subtle); }
+.frame :global([data-project-study="ZerothLaw"] .replay),
+.frame :global([data-project-study="ZerothLaw"] .replay-header #replayTime),
+.frame :global([data-project-study="ZerothLaw"] .event-link),
+.frame :global([data-project-study="ZerothLaw"] .statement p),
+.frame :global([data-project-study="ZerothLaw"] .section p) { color: var(--text); }
+.frame :global([data-project-study="ZerothLaw"] .observations > .mono),
+.frame :global([data-project-study="ZerothLaw"] .event-link span),
+.frame :global([data-project-study="ZerothLaw"] .event-link[aria-pressed=true]),
+.frame :global([data-project-study="ZerothLaw"] .source-line [data-state=preview]) { color: var(--accent); }
+.frame :global([data-project-study="ZerothLaw"] .replay-header) { flex-wrap: wrap; gap: 5px 10px; }
+.frame :global([data-project-study="ZerothLaw"] .timeline input) { accent-color: var(--accent); }
+.frame :global([data-project-study="ZerothLaw"] .observations) { grid-template-columns: minmax(0,1fr); gap: 8px; }
+.frame :global([data-project-study="ZerothLaw"] .event-link) { grid-template-columns: minmax(52px,auto) minmax(0,1fr) 16px; gap: 8px; }
+.frame :global([data-project-study="ZerothLaw"] .story) { padding: 22px 0 0; }
+.frame :global([data-project-study="ZerothLaw"] .statement),
+.frame :global([data-project-study="ZerothLaw"] .section) { grid-template-columns: minmax(0,1fr); gap: 8px; padding-bottom: 24px; }
+.frame :global([data-project-study="ZerothLaw"] .numbers b) { color: var(--text); font-size: 26px; letter-spacing: -.04em; }
+.frame :global([data-project-study="ZerothLaw"] .pipe-row) { grid-template-columns: 22px minmax(0,1fr); }
+.frame :global([data-project-study="ZerothLaw"] .pipe-row .mono:last-child) { grid-column: 2; }
+.frame :global([data-project-study="ZerothLaw"] .end),
+.frame :global([data-project-study="ZerothLaw"] .foot) { flex-wrap: wrap; gap: 8px; }
+.frame :global([data-project-study="ZerothLaw"] .end h2) { font-size: 16px; }
+/* Narrow column: let multi-part controls wrap instead of clipping or scaling. */
+@container (max-width: 360px) {
+  .frame :global([data-project-study="Sentinel"] .case-row) { grid-template-columns: minmax(0,1fr); }
+  .frame :global([data-project-study="Sentinel"] .stats) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .frame :global([data-project-study="Sentinel"] .plate-note b) { display: none; }
+  .frame :global([data-project-study="Sentinel"] .plate-right) { bottom: 48px; }
+  .frame :global([data-project-study="Sentinel"] .scene-legend) { font-size: 8px; gap: 5px; }
+  .frame :global([data-project-study="Cooling"] .bar-row),
+  .frame :global([data-project-study="Cooling"] .ablation-row) { font-size: 10px; }
+}
+@container (min-width: 480px) {
+  .frame :global([data-project-study="ThermoTouch"] .instrument-body) { display: grid; grid-template-columns: minmax(0,1fr) 150px; }
+  .frame :global([data-project-study="ThermoTouch"] .field canvas) { aspect-ratio: 1.25; }
+  .frame :global([data-project-study="ThermoTouch"] .inspector) { display: flex; flex-direction: column; justify-content: center; border-top: 0; border-left: 1px solid #ffffff24; padding: 10px; }
+  .frame :global([data-project-study="ThermoTouch"] .readout:nth-child(2)) { padding-left: 0; }
+  .frame :global([data-project-study="ThermoTouch"] .readout:nth-child(1)) { border-right: 0; }
+  .frame :global([data-project-study="ThermoTouch"] .readout:nth-child(3)) { display: block; }
+  .frame :global([data-project-study="ThermoTouch"] .specs) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .frame :global([data-project-study="Sentinel"] .bench) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .frame :global([data-project-study="Sentinel"] .scrub) { order: 0; }
+  .frame :global([data-project-study="Sentinel"] .stats) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}

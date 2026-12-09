@@ -7,10 +7,19 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import NextLink from 'next/link';
+import dynamic from 'next/dynamic';
 import { GetStaticProps, GetStaticPaths } from 'next';
 import { NextSeo } from 'next-seo';
 import { Project, getProjects, getProjectBySlug } from '../../lib/projects';
 import ReactMarkdown from 'react-markdown';
+import studyStyles from '../../components/project-studies/StudyFrame.module.css';
+
+const studies = {
+  'thermotouch': dynamic(() => import('../../components/project-studies/ThermoTouch')),
+  'sentinel': dynamic(() => import('../../components/project-studies/Sentinel')),
+  'radiative-cooling-control': dynamic(() => import('../../components/project-studies/Cooling')),
+  'zeroth-law-traffic': dynamic(() => import('../../components/project-studies/ZerothLaw')),
+};
 
 interface PageProps {
   project: Project;
@@ -22,6 +31,9 @@ const ProjectDetailPage = ({ project }: PageProps) => {
     return <Text>Loading...</Text>;
   }
 
+  const Study = Object.prototype.hasOwnProperty.call(studies, project.slug)
+    ? studies[project.slug as keyof typeof studies]
+    : undefined;
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
     const date = new Date(dateStr);
@@ -31,6 +43,30 @@ const ProjectDetailPage = ({ project }: PageProps) => {
       day: 'numeric',
     });
   };
+
+  if (Study) {
+    return (
+      <>
+        <NextSeo title={`${project.title} | Projects`} description={project.description} canonical={`https://imamatdin.com/projects/${project.slug}`} />
+        <Container maxW="650px" minW={0} py={4} px={{ base: 0, md: 4 }}>
+          <NextLink href="/projects">
+            <Text fontFamily="mono" fontSize="sm" color="subtle" mb={5} display="inline-block" _hover={{ color: 'text' }}>
+              ← Back to Projects
+            </Text>
+          </NextLink>
+          <Heading as="h1" fontFamily="mono" fontSize="xl" lineHeight="1.4" color="text" mb={2} overflowWrap="anywhere">
+            {project.title}
+          </Heading>
+          <Text fontFamily="mono" fontSize="12px" color="subtle" mb={5}>
+            {formatDate(project.date)} • [{project.status}]
+          </Text>
+          <Box className={studyStyles.frame}>
+            <Study key={project.slug} />
+          </Box>
+        </Container>
+      </>
+    );
+  }
 
   return (
     <>
